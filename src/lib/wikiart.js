@@ -17,7 +17,7 @@ const aObra = (o) => ({ id: `wa:${o.id}`, t: o.t, a: o.a, img: o.img });
 export const esWikiart = (id) => String(id).startsWith('wa:');
 export async function detalleWikiart(id) {
   const d = await pedir({ op: 'obra', id: id.slice(3) });
-  return { o: { ...aObra(d), p: d.p, m: d.medios.map((x) => x[0].toUpperCase() + x.slice(1)).join(', '), u: d.museos[0] || '', enlace: d.enlace }, parrafos: d.texto.split(/\n+/).map((x) => x.trim()).filter(Boolean) };
+  return { o: { ...aObra(d), m: d.medios.map((x) => x[0].toUpperCase() + x.slice(1)).join(', '), u: d.museos[0] || '', enlace: d.enlace }, parrafos: d.texto.split(/\n+/).map((x) => x.trim()).filter(Boolean) };
 }
 
 // ── Catálogo por artista ────────────────────────────────────

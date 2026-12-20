@@ -16,7 +16,7 @@ export default function Obra({ id, previa, ir, cambiar, volver }) {
   const c = useCarga(async () => {
     if (mia) return { o: mia, t: null };
     const g = await leer('obras', id);
-    if (g) return g;
+    if (g) { if (esWikiart(id)) delete g.o.p; return g; } // las primeras fichas guardaron «Dalí Salvador»
     let d, entera = true;
     if (esWikiart(id)) d = await detalleWikiart(id);
     else { const o = await detalle(id); d = { o, t: await textos(o).catch(() => { entera = false; return null; }) }; }

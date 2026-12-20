@@ -54,6 +54,10 @@ async function idDeArtista(slug) {
 }
 
 const breve = (o) => ({ id: o.id, t: o.title, a: o.completitionYear || '', img: o.image });
+// A partir de la segunda página WikiArt ignora «imageFormat» y manda la foto grande; la miniatura existe para todas
+const enMiniatura = (o) => ({ ...breve(o), img: o.image && `${o.image.replace(/![a-z]+\.jpg$/i, '')}!PinterestLarge.jpg` });
+// El marcador de página llega ya codificado (%2b); al enviarlo se codifica otra vez
+const decodificar = (t) => { try { return decodeURIComponent(t); } catch { return t; } };
 const limpio = (t) => (t || '').replace(/\[\/?[a-z]+[^\]]*\]/gi, '').replace(/<[^>]+>/g, '').replace(/\r/g, '').trim();
 
 export async function GET(request) {
@@ -68,14 +72,14 @@ export async function GET(request) {
       if (!/^[a-z0-9-]{2,90}$/.test(slug) || sigue.length > 600) throw new Fallo(400, 'Petición no válida.');
       const id = await idDeArtista(slug);
       const r = id && await consultar('PaintingsByArtist', { id, imageFormat: 'PinterestLarge', ...(sigue && { paginationToken: sigue }) });
-      return json({ obras: (r?.data || []).map(breve), sigue: r?.hasMore ? r.paginationToken : null }, DIA);
+      return json({ obras: (r?.data || []).map(enMiniatura), sigue: r?.hasMore && r.paginationToken ? decodificar(r.paginationToken) : null }, DIA);
     }
     if (op === 'obra') {
       const id = p.get('id') || '';
       if (!/^[a-z0-9-]{6,40}$/i.test(id)) throw new Fallo(400, 'Petición no válida.');
       const o = await consultar('Painting', { id, imageFormat: 'HD' });
       if (!o) throw new Fallo(404, 'WikiArt ya no tiene esta obra.');
-      return json({ ...breve(o), p: o.artistName, medios: o.media || [], museos: o.galleries || [], texto: limpio(o.description), enlace: `${BASE}/es/${o.artistUrl}/${o.url}` }, DIA);
+      return json({ ...breve(o), medios: o.media || [], museos: o.galleries || [], texto: limpio(o.description), enlace: `${BASE}/es/${o.artistUrl}/${o.url}` }, DIA);
     }
     throw new Fallo(400, 'Petición no válida.');
   } catch (e) {
