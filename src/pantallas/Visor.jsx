@@ -54,7 +54,7 @@ export default function Visor({ obra, inicio, cerrar }) {
   return (
     <div className="visor" role="dialog" aria-modal="true" aria-label={`${obra.t}, completa`} ref={ref}>
       <div className="lienzo" onPointerDown={bajar} onPointerMove={mover} onPointerUp={subir} onPointerCancel={subir} onWheel={rueda}>
-        <img src={obra.propia ? obra.img : foto(obra, ANCHO.grande)} alt={`${obra.t}, de ${obra.p}`} draggable="false" onLoad={(e) => setAr(e.target.naturalWidth / e.target.naturalHeight)} style={{ width: iw, height: ih, opacity: ar ? 1 : 0, transform: `translate(${x0}px,${y0}px) scale(${v.z})`, transition: tr }} />
+        <img src={obra.propia ? obra.grande || obra.img : foto(obra, ANCHO.grande)} alt={`${obra.t}, de ${obra.p}`} draggable="false" onLoad={(e) => setAr(e.target.naturalWidth / e.target.naturalHeight)} style={{ width: iw, height: ih, opacity: ar ? 1 : 0, transform: `translate(${x0}px,${y0}px) scale(${v.z})`, transition: tr }} />
       </div>
       {i < 0 && v.z === 1 && d.map((p, n) => <button type="button" className="numero" key={p[2]} aria-label={p[2]} onClick={() => setI(n)} style={{ transform: `translate(${x0 + p[0] * iw - 22}px,${y0 + p[1] * ih - 22}px)` }}><span>{n + 1}</span></button>)}
       <Redondo icono="cerrar" nombre="Cerrar" className="claro arriba-der" onClick={cerrar} />

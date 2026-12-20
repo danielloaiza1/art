@@ -1,3 +1,4 @@
+// Las tres surrealistas tienen derechos de autor: la imagen no está en el repositorio, se carga desde WikiArt (g: la grande).
 // t título, p pintor, v vida, a año, m técnica, s medidas, u museo, c ciudad, k encuadre, e explicación, i interpretaciones, q pregunta, d detalles [x,y,título,texto]
 export const OBRAS = {
 venus:{t:'El nacimiento de Venus',p:'Sandro Botticelli',v:'c. 1445–1510',a:'c. 1485',m:'Temple sobre lienzo',s:'172,5 × 278,5 cm',u:'Galería Uffizi',c:'Florencia',k:'52% 30%',
@@ -144,10 +145,25 @@ mondrian:{t:'Composición con gran plano rojo, amarillo, negro, gris y azul',p:'
  e:['Líneas negras, colores primarios y planos claros: Mondrian reduce la pintura a lo mínimo. Formaba parte de De Stijl, el grupo neerlandés que quería unir arte, arquitectura y diseño.','No usaba fórmulas matemáticas. Ajustaba cada línea a ojo, a veces durante semanas.'],
  i:[['Equilibrio sin simetría','Un rojo enorme se compensa con azul, negro y amarillo en los bordes. Es un acuerdo entre partes desiguales.'],['Un orden para todos','Mondrian, interesado en la teosofía, buscaba una armonía universal por debajo de las apariencias. La cuadrícula sería su imagen más directa.']],
  q:'Tapa el azul con el dedo. ¿Qué le pasa al rojo?',
- d:[[.36,.37,'El gran rojo','Ocupa mucho, pero está desplazado: pesa sin mandar.'],[.03,.12,'Líneas que se detienen','Algunas no llegan al borde, como si respiraran.'],[.78,.86,'El azul','Pequeño y denso, sirve de contrapeso desde la esquina opuesta.']]}
+ d:[[.36,.37,'El gran rojo','Ocupa mucho, pero está desplazado: pesa sin mandar.'],[.03,.12,'Líneas que se detienen','Algunas no llegan al borde, como si respiraran.'],[.78,.86,'El azul','Pequeño y denso, sirve de contrapeso desde la esquina opuesta.']]},
+persistencia:{t:'La persistencia de la memoria',p:'Salvador Dalí',v:'1904–1989',a:'1931',m:'Óleo sobre lienzo',s:'24,1 × 33 cm',u:'MoMA',c:'Nueva York',k:'34% 50%',g:'https://uploads1.wikiart.org/images/salvador-dali/the-persistence-of-memory-1931.jpg',w:'salvador-dali/the-persistence-of-memory-1931',
+ e:['Tres relojes se ablandan en una playa silenciosa, y un cuarto, cerrado, está cubierto de hormigas. Los acantilados del fondo son los del cabo de Creus, el paisaje de la Costa Brava que Dalí conocía desde niño.','Sorprende por lo pequeño: es poco mayor que una hoja de papel. Dalí lo pintó con un acabado minucioso, para que lo imposible pareciera comprobable.'],
+ i:[['¿Einstein o camembert?','La historiadora Dawn Adès vio en los relojes blandos un símbolo de la relatividad del espacio y el tiempo. Cuando el físico Ilya Prigogine le preguntó por ello, Dalí contestó que venían de un camembert derritiéndose al sol.'],['El tiempo del sueño','El ojo cerrado de la figura central sugiere que alguien duerme. Desde ahí, los relojes marcan un tiempo que se estira y se dobla, como en los sueños.']],
+ q:'¿Qué hora es en el cuadro?',
+ d:[[.08,.785,'Las hormigas','Dalí las repite en muchas obras como señal de descomposición. Atacan el único reloj duro.'],[.5,.74,'Un rostro dormido','Suele leerse como un autorretrato deformado: la nariz abajo, las pestañas largas y el ojo cerrado.'],[.85,.22,'El cabo de Creus','Las rocas, iluminadas con nitidez, son lo único estable de la escena.']]},
+pipa:{t:'La traición de las imágenes',p:'René Magritte',v:'1898–1967',a:'1929',m:'Óleo sobre lienzo',s:'60,3 × 81,1 cm',u:'LACMA',c:'Los Ángeles',k:'30% 50%',g:'https://uploads8.wikiart.org/images/rene-magritte/the-treachery-of-images-this-is-not-a-pipe-1948(2).jpg',w:'rene-magritte/the-treachery-of-images-this-is-not-a-pipe-1948',
+ e:['Una pipa pintada como en un cartel o un libro escolar y, debajo, una frase en francés: «Esto no es una pipa». Parece una contradicción hasta que se piensa dos veces.','Magritte lo explicaba con sencillez: nadie puede llenarla de tabaco. Es la imagen de una pipa, y escribir lo contrario habría sido mentir.'],
+ i:[['Las palabras y las imágenes','Michel Foucault le dedicó un ensayo en 1968. Le interesaba cómo el cuadro separa dos cosas que damos por unidas: mostrar algo y decir qué es.'],['El mapa no es el territorio','También se cita como recordatorio de que una representación, por fiel que sea, nunca es la cosa misma. Vale igual para una foto o para la pantalla que miras ahora.']],
+ q:'Si no es una pipa, ¿qué responderías a quien te pregunte qué ves?',
+ d:[[.52,.86,'La frase','Escrita con letra de cuaderno escolar, como si fuera una lección.'],[.22,.36,'El brillo','El volumen y los reflejos se esmeran en convencerte justo de lo que el texto niega.'],[.8,.5,'El fondo vacío','Sin mesa ni sombra no hay lugar: queda claro que es una imagen.']]},
+aves:{t:'La creación de las aves',p:'Remedios Varo',v:'1908–1963',a:'1957',m:'Óleo sobre masonite',s:'52,5 × 62,5 cm',u:'Museo de Arte Moderno',c:'Ciudad de México',k:'62% 50%',g:'https://uploads6.wikiart.org/images/remedios-varo/creation-of-the-birds.jpg',w:'remedios-varo/creation-of-the-birds',
+ e:['Un ser mitad mujer, mitad lechuza dibuja pájaros en su mesa. Una máquina destila los colores de la noche, un prisma concentra la luz de un astro y las aves, al recibirla, se levantan del papel y vuelan.','Varo nació en Anglés, Gerona, y llegó a México como refugiada a finales de 1941. Allí pintó, en poco más de una década, sus obras más conocidas.'],
+ i:[['Un retrato del oficio','Suele leerse como una alegoría de la creación: hacen falta ciencia, música y paciencia para que algo dibujado cobre vida propia.'],['Trabajo nocturno','La lechuza trabaja sola, de noche, en una habitación casi vacía. Puede verse como una defensa del taller propio y del silencio que pide.']],
+ q:'¿Cuál de las tres cosas da la vida al pájaro: el color, la luz o la música?',
+ d:[[.56,.35,'El violín','Cuelga de su cuello y está unido al pincel: dibuja con música.'],[.71,.31,'El prisma','Recoge el rayo que entra por la ventana y lo reparte sobre el papel.'],[.24,.64,'La máquina de colores','Dos recipientes en forma de huevo filtran lo que llega de fuera y lo vierten en la paleta.']]}
 };
 
-export const PROPORCION = {"adele": 0.9992, "arnolfini": 0.7312, "beso": 0.9967, "caballos": 0.6376, "caminante": 0.7792, "cuna": 0.7776, "degas": 0.8712, "demonio": 1.8838, "estrellada": 1.2626, "gauguin": 2.72, "granola": 1.462, "grito": 0.8056, "impresion": 1.29, "jatte": 1.5024, "kanbara": 1.5042, "kandinsky": 1.4437, "libertad": 1.25, "malevich": 0.9972, "mayo": 1.2953, "meninas": 0.8688, "monalisa": 0.6712, "mondrian": 0.9988, "moulin": 1.3455, "ola9": 1.4888, "otono": 1.2821, "perla": 0.844, "ronda": 1.2291, "tormenta": 1.4741, "venus": 1.5924};
+export const PROPORCION = {"adele": 0.9992, "arnolfini": 0.7312, "beso": 0.9967, "caballos": 0.6376, "caminante": 0.7792, "cuna": 0.7776, "degas": 0.8712, "demonio": 1.8838, "estrellada": 1.2626, "gauguin": 2.72, "granola": 1.462, "grito": 0.8056, "impresion": 1.29, "jatte": 1.5024, "kanbara": 1.5042, "kandinsky": 1.4437, "libertad": 1.25, "malevich": 0.9972, "mayo": 1.2953, "meninas": 0.8688, "monalisa": 0.6712, "mondrian": 0.9988, "moulin": 1.3455, "ola9": 1.4888, "otono": 1.2821, "perla": 0.844, "ronda": 1.2291, "tormenta": 1.4741, "venus": 1.5924, "persistencia": 1.3156, "pipa": 1.4348, "aves": 1.163};
 
 // Identificadores de Wikidata
 export const ARTISTA_Q = {
@@ -177,7 +193,10 @@ export const ARTISTA_Q = {
  "Marianne von Werefkin": "Q464016",
  "Vasili Kandinsky": "Q61064",
  "Kazimir Malévich": "Q130777",
- "Piet Mondrian": "Q151803"
+ "Piet Mondrian": "Q151803",
+ "Salvador Dalí": "Q5577",
+ "René Magritte": "Q7836",
+ "Remedios Varo": "Q235275"
 };
-export const OBRA_Q = {"venus": "Q151047", "monalisa": "Q12418", "arnolfini": "Q220859", "meninas": "Q208758", "perla": "Q185372", "ronda": "Q219831", "granola": "Q252485", "caminante": "Q311243", "libertad": "Q29530", "mayo": "Q1091086", "ola9": "Q1070896", "impresion": "Q328523", "moulin": "Q683274", "degas": "Q3821820", "cuna": "Q5966403", "beso": "Q698487", "adele": "Q354396", "demonio": "Q4157667", "estrellada": "Q45585", "jatte": "Q1044742", "gauguin": "Q890678", "grito": "Q471379", "caballos": "Q1197647", "malevich": "Q1170315"};
+export const OBRA_Q = {"venus": "Q151047", "monalisa": "Q12418", "arnolfini": "Q220859", "meninas": "Q208758", "perla": "Q185372", "ronda": "Q219831", "granola": "Q252485", "caminante": "Q311243", "libertad": "Q29530", "mayo": "Q1091086", "ola9": "Q1070896", "impresion": "Q328523", "moulin": "Q683274", "degas": "Q3821820", "cuna": "Q5966403", "beso": "Q698487", "adele": "Q354396", "demonio": "Q4157667", "estrellada": "Q45585", "jatte": "Q1044742", "gauguin": "Q890678", "grito": "Q471379", "caballos": "Q1197647", "malevich": "Q1170315", "persistencia": "Q25729", "pipa": "Q1061035"};
 export const OBRA_POR_Q = Object.fromEntries(Object.entries(OBRA_Q).map(([k, q]) => [q, k]));

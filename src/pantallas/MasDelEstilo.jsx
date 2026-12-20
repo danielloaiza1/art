@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ESTILOS } from '../datos/estilos.js';
-import { obrasDeEstilo, POR_PAGINA } from '../lib/wikidata.js';
+import { obrasDeEstilo } from '../lib/wikidata.js';
 import { Cargando, Cuadricula, Fallo, Redondo, useCarga } from '../piezas.jsx';
 
 const vistas = {}; // conserva lo cargado al volver de una obra
@@ -10,8 +10,8 @@ export default function MasDelEstilo({ id, ir, volver }) {
   const c = useCarga(async () => {
     const v = vistas[id] || (vistas[id] = { obras: [], pagina: -1, fin: false });
     for (let p = v.pagina + 1; p <= pagina; p++) {
-      const l = await obrasDeEstilo(id, p), hay = new Set(v.obras.map((o) => o.id));
-      v.obras = [...v.obras, ...l.filter((o) => !hay.has(o.id))]; v.pagina = p; v.fin = l.length < POR_PAGINA;
+      const { obras: l, fin } = await obrasDeEstilo(id, p), hay = new Set(v.obras.map((o) => o.id));
+      v.obras = [...v.obras, ...l.filter((o) => !hay.has(o.id))]; v.pagina = p; v.fin = fin;
     }
     return v;
   }, [id, pagina]);

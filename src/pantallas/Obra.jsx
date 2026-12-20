@@ -61,12 +61,13 @@ export default function Obra({ id, previa, ir, cambiar, volver }) {
             {tab === 'int' && <div className="entra" lang={t?.idioma}>{mia && <p className="nota">Lecturas posibles, no respuestas únicas</p>}{lecturas.map((s) => <Seccion key={s.h} {...s} />)}</div>}
             {tab === 'det' && <div className="entra detalles"><p className="nota">Toca uno para acercarte en la pintura</p>{o.d.map((d, n) => <button type="button" key={d[2]} onClick={() => setVisor(n)}><Recorte o={o} d={d} /><span><b>{d[2]}</b><small>{d[3]}</small></span></button>)}</div>}
             {t && <p className="nota fuente">Texto de <a href={t.enlace} target="_blank" rel="noreferrer">Wikipedia</a>, con licencia CC BY-SA. Datos de <a href={`https://www.wikidata.org/wiki/${id}`} target="_blank" rel="noreferrer">Wikidata</a>.</p>}
+            {mia?.wikiart && <p className="nota fuente">Imagen de <a href={mia.wikiart} target="_blank" rel="noreferrer">WikiArt</a>.</p>}
             {o.enlace && <p className="nota fuente">Ficha e imagen de <a href={o.enlace} target="_blank" rel="noreferrer">WikiArt</a>.</p>}
             {o.reducida && <p className="nota">Imagen pequeña: la obra tiene derechos de autor y no hay una versión libre más grande.</p>}
             <div className="enlaces">
               {estilo && <button type="button" className="boton suave" onClick={() => ir('estilo', { id: estilo.id })}>{estilo.n}</button>}
               {o.url && <a className="boton suave" href={o.url} target="_blank" rel="noreferrer">Ficha del museo</a>}
-              {!o.img && <a className="boton suave" href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${o.t} ${o.p}`)}`} target="_blank" rel="noreferrer">Buscar la imagen</a>}
+              {!o.img && !mia && <a className="boton suave" href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${o.t} ${o.p}`)}`} target="_blank" rel="noreferrer">Buscar la imagen</a>}
               {mia && <button type="button" className="boton suave" onClick={() => { const l = estilo.o; cambiar({ id: l[(l.indexOf(id) + 1) % l.length] }); }}>Siguiente obra</button>}
             </div>
           </>}

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ESTILOS, PALETAS } from '../datos/estilos.js';
 import { orbe, propia } from '../lib/propias.js';
 import { pintar, quieto, textura } from '../lib/esfera.js';
-import { Curva, Guardar, Icono, Redondo } from '../piezas.jsx';
+import { Curva, Guardar, Icono, Pintura, Redondo } from '../piezas.jsx';
 import { giros, HERO } from './Sistema.jsx';
 
 export function Planeta({ id }) {
@@ -39,7 +39,7 @@ export default function Estilo({ id, ir, cambiar, volver }) {
       <div className="carrusel">
         {e.o.map((k) => { const o = propia(k); return (
           <article className="tarjeta" key={k}>
-            <img src={o.img} alt="" style={{ objectPosition: o.k, ...(o.z && { transform: `scale(${o.z[0]})`, transformOrigin: o.z[1] }) }} />
+            <Pintura obra={o} style={{ objectPosition: o.k, ...(o.z && { transform: `scale(${o.z[0]})`, transformOrigin: o.z[1] }) }} />
             <div className="pie-tarjeta"><h3>{o.t}</h3><p>{o.p}, {o.a}</p></div>
             <button type="button" className="cubre" aria-label={`Abrir ${o.t}, de ${o.p}`} onClick={() => ir('obra', { id: k })} />
             <Guardar obra={o} className="claro arriba-der" />
@@ -52,9 +52,9 @@ export default function Estilo({ id, ir, cambiar, volver }) {
         <div className="rasgos">{e.r.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}</div>
         <h2>Su paleta</h2>
         <div className="paleta">{PALETAS[id].map((c) => <span key={c} style={{ background: c }} />)}</div>
-        <p className="nota">Colores tomados de «{e.f}»</p>
+        <p className="nota">{e.f ? `Colores tomados de «${e.f}»` : 'Cielo, arena y sombra: los colores de sus desiertos soñados'}</p>
         <button type="button" className="siguiente" style={{ background: `linear-gradient(100deg, ${s.c1}, ${s.c2})` }} onClick={() => cambiar({ id: s.id })}>
-          <img src={orbe(s.id)} alt="" /><span><small>{i === ESTILOS.length - 1 ? 'Volver al centro' : 'Siguiente órbita'}</small><b>{s.n}</b></span><Icono n="sig" />
+          <img src={orbe(s.id)} alt="" /><span><small>{i === ESTILOS.length - 1 ? 'Volver al primero' : 'Siguiente estilo'}</small><b>{s.n}</b></span><Icono n="sig" />
         </button>
       </div>
     </section>

@@ -150,15 +150,19 @@ export async function obrasDeArtista(id, movs = []) {
 }
 
 export const POR_PAGINA = 60;
+// Casi ninguna obra surrealista tiene foto libre: se aceptan las que tienen artículo en Wikipedia.
+// Se dejan fuera los artistas que también son cubistas (traerían a Picasso entero).
 export async function obrasDeEstilo(estilo, pagina = 0) {
+  const modernas = estilo === 'surrealismo';
   const tipos = estilo === 'ukiyoe' ? [...TIPOS, ...ESTAMPAS] : TIPOS;
   const filas = await sparql(`SELECT ${COLUMNAS} (SAMPLE(?a) AS ?ar) (SAMPLE(?aN) AS ?arL) WHERE {
     VALUES ?mov { ${lista(MOVIMIENTOS[estilo])} } VALUES ?tipo { ${lista(tipos)} }
-    ?a wdt:P135 ?mov . ?i wdt:P170 ?a ; wdt:P31 ?tipo ; wikibase:sitelinks ?n ; wdt:P18 ?im . FILTER(?n > 0)
+    ?a wdt:P135 ?mov . ?i wdt:P170 ?a ; wdt:P31 ?tipo ; wikibase:sitelinks ?n ${modernas ? '' : '; wdt:P18 ?im '}. FILTER(?n > 0) ${modernas ? 'MINUS { ?a wdt:P135 wd:Q42934 }' : ''}
     OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) = "en") } BIND(COALESCE(?a1, ?a2) AS ?aN)
-    ${CAMPOS.replace('OPTIONAL { ?i wdt:P18 ?im }', '')} }
+    ${modernas ? `${CAMPOS} FILTER(BOUND(?im) || BOUND(?enT))` : CAMPOS.replace('OPTIONAL { ?i wdt:P18 ?im }', '')} }
     GROUP BY ?i ?iLabel ORDER BY DESC(?sl) ?i LIMIT ${POR_PAGINA} OFFSET ${pagina * POR_PAGINA}`);
-  return filas.map(aObra);
+  const obras = modernas ? (await completarImagenes(filas.map(aObra))).filter((o) => o.img) : filas.map(aObra);
+  return { obras, fin: filas.length < POR_PAGINA };
 }
 
 export const estiloDe = (movs) => PREFERENCIA.find((e) => movs.some((m) => MOVIMIENTOS[e].includes(m))) || Object.keys(AFINES).find((e) => movs.some((m) => AFINES[e].includes(m))) || null;

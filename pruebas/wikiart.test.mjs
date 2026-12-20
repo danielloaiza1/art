@@ -13,7 +13,7 @@ globalThis.fetch = async (u) => {
   assert.ok(!u.href.includes('BBB'));
   if (/PaintingSearch/.test(u.pathname)) return R({ data: [{ artistUrl: 'otro', artistId: 'x' }, { artistUrl: 'salvador-dali', artistId: 'D1' }] });
   if (/PaintingsByArtist/.test(u.pathname)) { assert.equal(u.searchParams.get('id'), 'D1'); if (u.searchParams.has('paginationToken')) assert.equal(u.searchParams.get('paginationToken'), 'T+/z'); return R({ data: [{ id: 'p1', title: 'Sueño', completitionYear: 1931, image: u.searchParams.get('paginationToken') ? 'https://x/a.jpg' : 'https://x/a.jpg!Large.jpg' }], hasMore: true, paginationToken: 'T%2b%2fz' }); }
-  return R({ id: 'pppppp', title: 'Sueño', artistName: 'Dalí', artistUrl: 'salvador-dali', url: 's-1931', image: 'i', media: ['oil'], galleries: [], description: 'Un [i]reloj[/i].' });
+  return R({ id: 'pppppp', title: 'Sueño', artistName: 'Dalí', artistUrl: 'salvador-dali', url: 's-1931', image: 'i', media: ['oil', null], galleries: [], description: 'Un [i]reloj[/i].' });
 };
 const pide = async (q) => { const r = await GET(new Request(`https://a.b/api/wikiart?${q}`)); return [r.status, await r.json(), r.headers.get('cache-control')]; };
 
@@ -24,7 +24,7 @@ test('WikiArt: estado, artista, página siguiente y obra', async () => {
   assert.equal((await pide(`op=artista&artista=salvador-dali&${new URLSearchParams({ sigue: d.sigue })}`))[1].obras[0].img, 'https://x/a.jpg!PinterestLarge.jpg');
   assert.equal((await pide('op=artista&artista=salvador-dali&sigue=T%252b%252fz'))[0], 200); // marca codificada dos veces
   assert.deepEqual(llamadas, ['login', 'PaintingSearch', 'PaintingsByArtist', 'PaintingsByArtist', 'PaintingsByArtist']); // una sesión y un id para todo
-  assert.equal((await pide('op=obra&id=pppppp'))[1].texto, 'Un reloj.');
+  const obra = (await pide('op=obra&id=pppppp'))[1]; assert.equal(obra.texto, 'Un reloj.'); assert.deepEqual(obra.medios, ['oil']);
 });
 test('WikiArt: rechaza peticiones raras y no repite el acceso sin parar', async () => {
   assert.equal((await pide('op=artista&artista=../x'))[0], 400);

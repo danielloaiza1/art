@@ -2,9 +2,9 @@ import { Component } from 'react';
 import { ESTILOS } from '../datos/estilos.js';
 import { orbe } from '../lib/propias.js';
 import { pintar, quieto, textura } from '../lib/esfera.js';
-import { Icono, Marcador, Redondo } from '../piezas.jsx';
+import { Cabeza, Pie } from './Portada.jsx';
 
-const ANG = [1.11, 6.04, 2.31, 3.48, 4.39, 5.18, 0.46, 1.62, 2.89]; // reparto que evita choques
+const ANG = [0.74, 5.83, 2.73, 1.85, 4.36, 5.14, 3.51, 0.14, 1.17, 5.74]; // reparto que evita choques en toda la vuelta; si cambia el número de estilos, hay que recalcularlo
 const INC = -0.14, N = ESTILOS.length;
 export const HERO = { d: 214, x: .63, y: 146 };
 export const giros = ESTILOS.map(() => 0); // compartidos con la pantalla de estilo
@@ -40,7 +40,7 @@ export default class Sistema extends Component {
   pos(i, g) {
     const f = .42 + .58 * i / (N - 1), a = ANG[i] + this.th, x = g.RX * f * Math.cos(a), y = g.RY * f * Math.sin(a);
     const X = x * Math.cos(INC) - y * Math.sin(INC) * .35, Y = x * Math.sin(INC) + y * Math.cos(INC);
-    const e = .88 + .24 * (Y / g.RY + 1) / 2, D = ESTILOS[i].d * 1.1 * g.k * e, m = D / 2 + 8;
+    const e = .88 + .24 * (Y / g.RY + 1) / 2, D = ESTILOS[i].d * 1.02 * g.k * e, m = D / 2 + 8;
     return { x: lim(g.cx + X, m, g.cx * 2 - m), y: g.cy + Y, D, zi: 10 + Math.round((Y / g.RY + 1) * 20) };
   }
 
@@ -100,7 +100,7 @@ export default class Sistema extends Component {
   elegir = (i) => { if (this.mov || this.zd) return; this.vel = 0; this.sel = i; this.zd = 1; this.arrancar(); };
 
   render() {
-    const g = this.geo(), r = 25 * g.k, { ir, azar, activo } = this.props;
+    const g = this.geo(), r = 25 * g.k, { ir, azar, activo, portada, elegirPortada } = this.props;
     const m = `matrix(${Math.cos(INC)} ${Math.sin(INC)} ${-Math.sin(INC) * .35} ${Math.cos(INC)} ${g.cx - g.cx * Math.cos(INC) + g.cy * Math.sin(INC) * .35} ${g.cy - g.cx * Math.sin(INC) - g.cy * Math.cos(INC)})`;
     return (
       <section className="pantalla cielo" aria-label="Sistema solar de estilos" ref={(el) => { this.root = el; }} onPointerDown={this.bajar} style={{ visibility: activo ? 'visible' : 'hidden' }}>
@@ -113,14 +113,8 @@ export default class Sistema extends Component {
             <span className="bola"><img src={orbe(e.id)} alt="" draggable="false" /><canvas /></span><span className="nombre">{e.n}</span>
           </button>
         ))}
-        <header className="cabeza" ref={(el) => { this.head = el; }}>
-          <div><h1>Órbita</h1><p>Seis siglos de pintura, del centro hacia afuera</p></div>
-          <Redondo nombre="Mi colección" className="velo" onClick={() => ir('coleccion')}><Marcador color="#35183B" /></Redondo>
-        </header>
-        <footer className="pie" ref={(el) => { this.foot = el; }}>
-          <button type="button" className="campo" aria-label="Buscar obra o artista" onClick={() => ir('buscar')}><Icono n="lupa" t={20} />Obra o artista</button>
-          <button type="button" className="boton" onClick={azar}>Al azar</button>
-        </footer>
+        <Cabeza refe={(el) => { this.head = el; }} portada={portada} elegir={elegirPortada} ir={ir} texto="Seis siglos de pintura, del centro hacia afuera" />
+        <Pie refe={(el) => { this.foot = el; }} ir={ir} azar={azar} />
       </section>
     );
   }

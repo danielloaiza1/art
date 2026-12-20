@@ -47,6 +47,20 @@ small { font-size: 15px; color: var(--suave); }
 .campo input { flex: 1; width: 100%; border: 0; outline: 0; background: none; font: inherit; color: var(--tinta); appearance: none; } .campo.vivo:focus-within { box-shadow: 0 0 0 3px var(--malva); }
 .campo svg { flex: none; } input::placeholder { color: #856A86; } input::-webkit-search-cancel-button { display: none; }
 
+/* Títulos que alternan las dos portadas */
+.portadas { display: flex; align-items: baseline; gap: 14px; font-size: 35px; } .portadas button { min-height: 44px; line-height: 44px; margin: -4px 0; transition: font-size .3s ease-out, opacity .3s; }
+.portadas button[aria-pressed=false] { font-size: 23px; opacity: .72; }
+
+/* Cronología */
+.crono { position: absolute; inset: 0; } .crono .cabeza { position: relative; padding-bottom: 34px; }
+.epocas { position: relative; z-index: 1; margin: 0; padding: 0; list-style: none; }
+.epoca { position: absolute; left: 0; right: 0; padding: 1px 20px 0 142px; } .epoca .cubre { border-radius: 0; }
+.epoca .bola { position: absolute; top: 0; pointer-events: none; } .epoca h2 { font-size: 27px; line-height: 1.1; } .epoca h2, .epoca p { position: relative; pointer-events: none; }
+.epoca p { margin-top: 5px; font-size: 15px; line-height: 1.35; color: #5C3D5E; } .epoca p b { display: block; font-weight: 600; color: var(--tinta); }
+.muestras { position: relative; display: flex; gap: 8px; margin-top: 13px; width: fit-content; } .muestras button { width: 64px; height: 64px; border-radius: 18px; overflow: hidden; background: rgba(53, 24, 59, .12); } .muestras img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.estela { position: absolute; width: 10px; border-radius: 5px; background: var(--c); } .estela.sigue { background: linear-gradient(var(--c) calc(100% - 90px), transparent); }
+.cierre { padding: 44px 24px calc(150px + var(--ab)); line-height: 1.45; color: #5C3D5E; }
+
 /* Estilo */
 .portada-estilo { position: relative; height: 392px; overflow: hidden; }
 .curva { position: absolute; left: 0; bottom: -1px; width: 100%; height: 110px; pointer-events: none; }
@@ -55,7 +69,7 @@ small { font-size: 15px; color: var(--suave); }
 .fila-titulo { padding: 28px 24px 14px; }
 .carrusel { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 24px; padding: 0 24px 34px; scrollbar-width: none; }
 .tarjeta { position: relative; flex: none; width: 246px; height: 326px; border-radius: 30px; overflow: hidden; scroll-snap-align: start; background: var(--tinta); box-shadow: 0 16px 26px -8px rgba(110, 60, 110, .38); }
-.tarjeta img, .portada > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tarjeta > img, .tarjeta > .sin-imagen, .portada > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pie-tarjeta { position: absolute; inset: auto 0 0; padding: 56px 20px 20px; color: #fff; background: linear-gradient(to top, rgba(42, 18, 48, .9) 8%, rgba(42, 18, 48, .62) 55%, rgba(42, 18, 48, 0)); }
 .pie-tarjeta h3 { font: 400 21px/1.2 var(--serif); } .pie-tarjeta p { font-size: 15px; line-height: 1.35; margin-top: 5px; }
 .hoja { background: #fff; border-top-right-radius: 64px; padding: 34px 24px calc(36px + var(--ab)); }

@@ -1,6 +1,6 @@
 # Órbita
 
-App personal para explorar pintura. Nueve estilos giran como un sistema solar; detrás hay un buscador en vivo sobre Wikidata.
+App personal para explorar pintura, con dos portadas: diez estilos que giran como un sistema solar o una cronología donde cada uno deja una estela. Detrás hay un buscador en vivo sobre Wikidata.
 
 ## Usarla
 
@@ -17,7 +17,7 @@ En el iPhone: abre la dirección en Safari, Compartir, «Añadir a pantalla de i
 
 | Qué | Fuente | Dónde |
 |---|---|---|
-| 29 obras con explicación, lecturas y detalles | Textos propios | `src/datos/obras.js` |
+| 32 obras con explicación, lecturas y detalles | Textos propios | `src/datos/obras.js` |
 | Buscador, artistas y «más obras de este estilo» | Wikidata (SPARQL y API) | `src/lib/wikidata.js` |
 | Imágenes en vivo | Wikimedia Commons | igual |
 | Imágenes de obras con derechos | Wikipedia en inglés, tamaño pequeño | `completarImagenes` |
@@ -30,7 +30,7 @@ WikiArt es la única fuente con clave: `api/wikiart.js` la consulta desde el ser
 
 - **Artistas que sigues al empezar:** `INICIAL` en `src/lib/guardado.js`.
 - **Qué movimientos caen en cada planeta:** `MOVIMIENTOS` en `src/datos/estilos.js`.
-- **Añadir un planeta:** una entrada en `ESTILOS`, `PALETAS`, `MOVIMIENTOS` y `PREFERENCIA`, un ángulo en `ANG` (`Sistema.jsx`) y sus imágenes `tex-` y `orb-` en `public/esferas/`.
+- **Añadir un planeta:** una entrada en `ESTILOS`, `PALETAS`, `MOVIMIENTOS` y `PREFERENCIA`, un tramo en `TRAMOS` y un color en `ESTELA`, un ángulo en `ANG` (`Sistema.jsx`) y sus imágenes `tex-` y `orb-` en `public/esferas/`.
 
 ## Límites conocidos
 

@@ -80,7 +80,7 @@ export async function GET(request) {
       if (!/^[a-z0-9-]{6,40}$/i.test(id)) throw new Fallo(400, 'Petición no válida.');
       const o = await consultar('Painting', { id, imageFormat: 'HD' });
       if (!o) throw new Fallo(404, 'WikiArt ya no tiene esta obra.');
-      return json({ ...breve(o), medios: o.media || [], museos: o.galleries || [], texto: limpio(o.description), enlace: `${BASE}/es/${o.artistUrl}/${o.url}` }, DIA);
+      return json({ ...breve(o), medios: (o.media || []).filter(Boolean), museos: (o.galleries || []).filter(Boolean), texto: limpio(o.description), enlace: `${BASE}/es/${o.artistUrl}/${o.url}` }, DIA);
     }
     throw new Fallo(400, 'Petición no válida.');
   } catch (e) {

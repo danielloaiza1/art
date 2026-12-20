@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Sistema from './pantallas/Sistema.jsx';
+import Cronologia from './pantallas/Cronologia.jsx';
+import { portadaInicial, recordarPortada } from './pantallas/Portada.jsx';
 import Estilo from './pantallas/Estilo.jsx';
 import Obra from './pantallas/Obra.jsx';
 import Artista from './pantallas/Artista.jsx';
@@ -14,6 +16,8 @@ let serie = 0;
 // Pila de pantallas unida al historial: el gesto «atrás» del teléfono funciona
 export default function App() {
   const [pila, setPila] = useState([{ v: 'sistema', k: 0 }]);
+  const [portada, setPortada] = useState(portadaInicial);
+  const elegirPortada = (p) => { recordarPortada(p); setPortada(p); };
   const scroll = useRef(new Map()), caja = useRef(null);
   const actual = pila.at(-1);
 
@@ -42,7 +46,8 @@ export default function App() {
   const enSistema = actual.v === 'sistema';
   return (
     <main className="app" ref={caja}>
-      <Sistema activo={enSistema} estiloAbierto={actual.v === 'estilo' ? actual.id : null} ir={ir} azar={azar} />
+      <Sistema activo={enSistema && portada === 'orbita'} portada={portada} elegirPortada={elegirPortada} estiloAbierto={actual.v === 'estilo' ? actual.id : null} ir={ir} azar={azar} />
+      {enSistema && portada === 'tiempo' && <Cronologia portada={portada} elegirPortada={elegirPortada} ir={ir} azar={azar} />}
       {!enSistema && <P key={actual.k} {...actual} ir={ir} cambiar={cambiar} volver={volver} memoria={scroll} />}
     </main>
   );
