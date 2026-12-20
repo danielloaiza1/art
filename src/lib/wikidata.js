@@ -16,13 +16,14 @@ export const olvidarConsultas = () => cache.clear();
 
 export class ErrorDeRed extends Error {}
 
-async function pedir(url) {
+async function pedir(url, otra = true) {
   if (cache.has(url)) return cache.get(url);
   const corte = new AbortController();
   const reloj = setTimeout(() => corte.abort(), 40000);
   try {
     const r = await fetch(url, { signal: corte.signal });
     if (r.status === 429) throw new ErrorDeRed('Wikidata pide ir más despacio. Espera un minuto y vuelve a intentarlo.');
+    if (r.status >= 500 && otra) { await new Promise((f) => setTimeout(f, 1500)); return pedir(url, false); } // sobrecarga pasajera
     if (!r.ok) throw new ErrorDeRed(`El servicio respondió con un error (${r.status}).`);
     const datos = await r.json();
     cache.set(url, datos);
@@ -152,17 +153,17 @@ export async function obrasDeArtista(id, movs = []) {
 export const POR_PAGINA = 60;
 // Casi ninguna obra surrealista tiene foto libre: se aceptan las que tienen artículo en Wikipedia.
 // Se dejan fuera los artistas que también son cubistas (traerían a Picasso entero).
+// Dos pasos: elegir las 60 (ligero) y pedir los datos solo de esas. En una sola consulta, los estilos con miles de obras agotan el tiempo de Wikidata.
 export async function obrasDeEstilo(estilo, pagina = 0) {
-  const modernas = estilo === 'surrealismo';
-  const tipos = estilo === 'ukiyoe' ? [...TIPOS, ...ESTAMPAS] : TIPOS;
-  const filas = await sparql(`SELECT ${COLUMNAS} (SAMPLE(?a) AS ?ar) (SAMPLE(?aN) AS ?arL) WHERE {
-    VALUES ?mov { ${lista(MOVIMIENTOS[estilo])} } VALUES ?tipo { ${lista(tipos)} }
-    ?a wdt:P135 ?mov . ?i wdt:P170 ?a ; wdt:P31 ?tipo ; wikibase:sitelinks ?n ${modernas ? '' : '; wdt:P18 ?im '}. FILTER(?n > 0) ${modernas ? 'MINUS { ?a wdt:P135 wd:Q42934 }' : ''}
-    OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) IN ("en", "mul")) } BIND(COALESCE(?a1, ?a2) AS ?aN)
-    ${modernas ? `${CAMPOS} FILTER(BOUND(?im) || BOUND(?enT))` : CAMPOS.replace('OPTIONAL { ?i wdt:P18 ?im }', '')} }
-    GROUP BY ?i ?iLabel ORDER BY DESC(?sl) ?i LIMIT ${POR_PAGINA} OFFSET ${pagina * POR_PAGINA}`);
-  const obras = modernas ? (await completarImagenes(filas.map(aObra))).filter((o) => o.img) : filas.map(aObra);
-  return { obras, fin: filas.length < POR_PAGINA };
+  const modernas = estilo === 'surrealismo', tipos = estilo === 'ukiyoe' ? [...TIPOS, ...ESTAMPAS] : TIPOS;
+  const elegidas = await sparql(`SELECT ?i (SAMPLE(?s) AS ?n) WHERE { VALUES ?mov { ${lista(MOVIMIENTOS[estilo])} }
+    ?a wdt:P135 ?mov . ?i wdt:P170 ?a ; wikibase:sitelinks ?s . FILTER(?s > 0)
+    VALUES ?tipo { ${lista(tipos)} } ?i wdt:P31 ?tipo .
+    ${modernas ? `MINUS { ?a wdt:P135 wd:Q42934 }
+    FILTER(EXISTS { ?i wdt:P18 ?im } || EXISTS { ?w schema:about ?i ; schema:isPartOf <https://en.wikipedia.org/> })` : '?i wdt:P18 ?im .'} }
+    GROUP BY ?i ORDER BY DESC(?n) ?i LIMIT ${POR_PAGINA} OFFSET ${pagina * POR_PAGINA}`);
+  const fichas = await fichasDeObras(elegidas.map((f) => q(f.i)));
+  return { obras: modernas ? (await completarImagenes(fichas)).filter((o) => o.img) : fichas, fin: elegidas.length < POR_PAGINA };
 }
 
 export const estiloDe = (movs) => PREFERENCIA.find((e) => movs.some((m) => MOVIMIENTOS[e].includes(m))) || Object.keys(AFINES).find((e) => movs.some((m) => AFINES[e].includes(m))) || null;

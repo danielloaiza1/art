@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { ESTILOS } from '../datos/estilos.js';
+import { guardar, leer } from '../lib/catalogo.js';
 import { obrasDeEstilo } from '../lib/wikidata.js';
 import { Cargando, Cuadricula, Fallo, Redondo, useCarga } from '../piezas.jsx';
 
+// Cada tanda se queda un mes en el dispositivo. Si Wikidata falla, sirve también una más antigua.
+async function tanda(id, p) {
+  const clave = `estilo:${id}:${p}`, g = await leer('artistas', clave);
+  if (g && Date.now() - g.fecha < 30 * 864e5) return g;
+  try { const d = await obrasDeEstilo(id, p); if (d.obras.length) guardar('artistas', clave, { ...d, fecha: Date.now() }); return d; }
+  catch (e) { if (g) return g; throw e; }
+}
 const vistas = {}; // conserva lo cargado al volver de una obra
 
 export default function MasDelEstilo({ id, ir, volver }) {
@@ -10,7 +18,7 @@ export default function MasDelEstilo({ id, ir, volver }) {
   const c = useCarga(async () => {
     const v = vistas[id] || (vistas[id] = { obras: [], pagina: -1, fin: false });
     for (let p = v.pagina + 1; p <= pagina; p++) {
-      const { obras: l, fin } = await obrasDeEstilo(id, p), hay = new Set(v.obras.map((o) => o.id));
+      const { obras: l, fin } = await tanda(id, p), hay = new Set(v.obras.map((o) => o.id));
       v.obras = [...v.obras, ...l.filter((o) => !hay.has(o.id))]; v.pagina = p; v.fin = fin;
     }
     return v;
