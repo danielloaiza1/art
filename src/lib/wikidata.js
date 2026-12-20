@@ -134,10 +134,10 @@ const vida = (n, m) => (n || m ? `${n || '?'}–${m || ''}` : '');
 // ── Artista y estilo ────────────────────────────────────────
 export async function artista(id) {
   const [ficha] = await fichasDeArtistas([id]);
-  const extra = await sparql(`SELECT (GROUP_CONCAT(DISTINCT ?m; separator="|") AS ?movs) (SAMPLE(?t) AS ?es) WHERE { VALUES ?a { wd:${id} }
+  const extra = await sparql(`SELECT (GROUP_CONCAT(DISTINCT ?m; separator="|") AS ?movs) (SAMPLE(?t) AS ?es) (SAMPLE(?wk) AS ?wa) WHERE { VALUES ?a { wd:${id} } OPTIONAL { ?a wdt:P6002 ?wk }
     OPTIONAL { ?a wdt:P135 ?m } OPTIONAL { ?w schema:about ?a ; schema:isPartOf <https://es.wikipedia.org/> ; schema:name ?t } }`);
   const movs = (extra[0]?.movs || '').split('|').filter(Boolean).map(q);
-  return { ...ficha, movs, es: extra[0]?.es || null, estilo: estiloDe(movs) };
+  return { ...ficha, movs, es: extra[0]?.es || null, wa: extra[0]?.wa || null, estilo: estiloDe(movs) };
 }
 
 export async function obrasDeArtista(id, movs = []) {

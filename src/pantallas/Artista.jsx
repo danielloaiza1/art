@@ -3,6 +3,7 @@ import { ESTILOS } from '../datos/estilos.js';
 import { alternarArtista, useGuardado } from '../lib/guardado.js';
 import { artista, biografia, obrasDeArtista } from '../lib/wikidata.js';
 import { abrirObra, Cargando, Cuadricula, Fallo, Icono, Redondo, Retrato, useCarga } from '../piezas.jsx';
+import EnWikiart from './EnWikiart.jsx';
 
 const vista = new Map(); // orden y filtro elegidos, por artista
 
@@ -44,6 +45,7 @@ export default function Artista({ id, n, ir, volver }) {
         </div>
         {faltan.length > con.length && <p className="bajada">La mayoría de sus obras no tiene una foto libre, casi siempre por derechos de autor.{con.some((o) => o.reducida) && ' Wikipedia aporta algunas en tamaño pequeño.'}</p>}
         <Cuadricula key={orden} obras={con} ir={ir} conAutor={false} />
+        {f.wa && <EnWikiart slug={f.wa} artista={id} n={f.n} solo={faltan.length > con.length} ir={ir} />}
         {!!faltan.length && <>
           <button type="button" className="boton suave ancho" aria-expanded={sin} onClick={() => setSin(!sin)}>{sin ? 'Ocultar' : 'Ver'} {faltan.length} sin imagen</button>
           {sin && <ul className="sin-foto">{faltan.map((o) => <li key={o.id}><button type="button" onClick={() => abrirObra(ir, { ...o, p: f.n })}><b>{o.t}</b><small>{o.a || 'Sin fecha'}</small></button></li>)}</ul>}
