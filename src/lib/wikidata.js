@@ -115,7 +115,7 @@ async function fichasDeObras(ids) {
   if (!ids.length) return [];
   const filas = await sparql(`SELECT ${COLUMNAS} (SAMPLE(?a) AS ?ar) (SAMPLE(?aN) AS ?arL) WHERE {
     VALUES ?i { ${lista(ids)} } ?i wikibase:sitelinks ?n .
-    OPTIONAL { ?i wdt:P170 ?a . OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) = "en") } BIND(COALESCE(?a1, ?a2) AS ?aN) }
+    OPTIONAL { ?i wdt:P170 ?a . OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) IN ("en", "mul")) } BIND(COALESCE(?a1, ?a2) AS ?aN) }
     ${CAMPOS} } GROUP BY ?i ?iLabel`);
   const por = Object.fromEntries(filas.map((f) => [q(f.i), aObra(f)]));
   return ids.map((i) => por[i]).filter(Boolean);
@@ -158,7 +158,7 @@ export async function obrasDeEstilo(estilo, pagina = 0) {
   const filas = await sparql(`SELECT ${COLUMNAS} (SAMPLE(?a) AS ?ar) (SAMPLE(?aN) AS ?arL) WHERE {
     VALUES ?mov { ${lista(MOVIMIENTOS[estilo])} } VALUES ?tipo { ${lista(tipos)} }
     ?a wdt:P135 ?mov . ?i wdt:P170 ?a ; wdt:P31 ?tipo ; wikibase:sitelinks ?n ${modernas ? '' : '; wdt:P18 ?im '}. FILTER(?n > 0) ${modernas ? 'MINUS { ?a wdt:P135 wd:Q42934 }' : ''}
-    OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) = "en") } BIND(COALESCE(?a1, ?a2) AS ?aN)
+    OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) IN ("en", "mul")) } BIND(COALESCE(?a1, ?a2) AS ?aN)
     ${modernas ? `${CAMPOS} FILTER(BOUND(?im) || BOUND(?enT))` : CAMPOS.replace('OPTIONAL { ?i wdt:P18 ?im }', '')} }
     GROUP BY ?i ?iLabel ORDER BY DESC(?sl) ?i LIMIT ${POR_PAGINA} OFFSET ${pagina * POR_PAGINA}`);
   const obras = modernas ? (await completarImagenes(filas.map(aObra))).filter((o) => o.img) : filas.map(aObra);
@@ -186,7 +186,7 @@ export async function detalle(id) {
     (GROUP_CONCAT(DISTINCT ?cN; separator="|") AS ?cols) (GROUP_CONCAT(DISTINCT ?ciN; separator="|") AS ?ciudades)
     (GROUP_CONCAT(DISTINCT ?mN; separator="|") AS ?mats) (GROUP_CONCAT(DISTINCT ?mi; separator="|") AS ?movI) (GROUP_CONCAT(DISTINCT ?ma; separator="|") AS ?movA) WHERE {
     VALUES ?i { wd:${id} }
-    OPTIONAL { ?i wdt:P170 ?a . OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) = "en") } BIND(COALESCE(?a1, ?a2) AS ?aN)
+    OPTIONAL { ?i wdt:P170 ?a . OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) IN ("en", "mul")) } BIND(COALESCE(?a1, ?a2) AS ?aN)
       OPTIONAL { ?a wdt:P569 ?b1 } OPTIONAL { ?a wdt:P570 ?b2 } OPTIONAL { ?a wdt:P135 ?ma } }
     OPTIONAL { ?i wdt:P135 ?mi } OPTIONAL { ?i wdt:P973 ?ur }
     OPTIONAL { ?i p:P2048/psn:P2048/wikibase:quantityAmount ?al } OPTIONAL { ?i p:P2049/psn:P2049/wikibase:quantityAmount ?an }

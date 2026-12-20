@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { alternarObra, useGuardado } from './lib/guardado.js';
 import { ANCHO, foto } from './lib/wikidata.js';
-import { preferirPropia } from './lib/propias.js';
+import { preferirPropia, propia } from './lib/propias.js';
 
 const TRAZOS = {
   atras: <path d="M21 12H4M10 6l-6 6 6 6" />, sig: <path d="M3 12h17M14 6l6 6-6 6" />, cerrar: <path d="M5 5l14 14M19 5L5 19" />,
@@ -46,6 +46,9 @@ export function Pintura({ obra, ancho = ANCHO.mini, alt = '', style, className =
 
 export const abrirObra = (ir, o) => { const id = preferirPropia(o.id); ir('obra', id === o.id ? { id, previa: o } : { id }); };
 
+// Las obras propias con imagen en WikiArt usan esa: la de Wikidata no siempre existe
+const fotoSegura = (o) => { const m = propia(preferirPropia(o.id)); return m?.wikiart ? { ...o, img: m.img } : o; };
+
 export function Cuadricula({ obras, ir, conAutor = true }) {
   const [n, setN] = useState(24), fin = useRef(null);
   useEffect(() => {
@@ -59,7 +62,7 @@ export function Cuadricula({ obras, ir, conAutor = true }) {
       <div className="cuadricula">
         {obras.slice(0, n).map((o) => (
           <button type="button" key={o.id} onClick={() => abrirObra(ir, o)}>
-            <Pintura obra={o} />
+            <Pintura obra={fotoSegura(o)} />
             <span className="t">{o.t}</span>
             <span className="sub">{[conAutor && o.p, o.a].filter(Boolean).join(', ')}</span>
           </button>
