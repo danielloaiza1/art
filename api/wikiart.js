@@ -68,7 +68,8 @@ export async function GET(request) {
     if (op === 'estado') return json({ listo: hayClaves });
     if (!hayClaves) throw new Fallo(503, 'Faltan las claves de WikiArt en el servidor.');
     if (op === 'artista') {
-      const slug = p.get('artista') || '', sigue = p.get('sigue') || '';
+      const slug = p.get('artista') || '';
+      const sigue = decodificar(p.get('sigue') || ''); // por si llega una marca antigua, aún codificada
       if (!/^[a-z0-9-]{2,90}$/.test(slug) || sigue.length > 600) throw new Fallo(400, 'Petición no válida.');
       const id = await idDeArtista(slug);
       const r = id && await consultar('PaintingsByArtist', { id, imageFormat: 'PinterestLarge', ...(sigue && { paginationToken: sigue }) });

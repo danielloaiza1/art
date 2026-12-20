@@ -22,7 +22,8 @@ test('WikiArt: estado, artista, página siguiente y obra', async () => {
   const [s, d, c] = await pide('op=artista&artista=salvador-dali');
   assert.equal(s, 200); assert.equal(d.sigue, 'T+/z'); assert.deepEqual(d.obras[0], { id: 'p1', t: 'Sueño', a: 1931, img: 'https://x/a.jpg!PinterestLarge.jpg' }); assert.match(c, /s-maxage=86400/);
   assert.equal((await pide(`op=artista&artista=salvador-dali&${new URLSearchParams({ sigue: d.sigue })}`))[1].obras[0].img, 'https://x/a.jpg!PinterestLarge.jpg');
-  assert.deepEqual(llamadas, ['login', 'PaintingSearch', 'PaintingsByArtist', 'PaintingsByArtist']); // una sesión y un id para todo
+  assert.equal((await pide('op=artista&artista=salvador-dali&sigue=T%252b%252fz'))[0], 200); // marca codificada dos veces
+  assert.deepEqual(llamadas, ['login', 'PaintingSearch', 'PaintingsByArtist', 'PaintingsByArtist', 'PaintingsByArtist']); // una sesión y un id para todo
   assert.equal((await pide('op=obra&id=pppppp'))[1].texto, 'Un reloj.');
 });
 test('WikiArt: rechaza peticiones raras y no repite el acceso sin parar', async () => {
