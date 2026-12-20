@@ -39,7 +39,9 @@ export function Retrato({ a, className = '' }) {
 
 // Imagen con respaldo: si falla o no existe, muestra el título sobre un color
 export function Pintura({ obra, ancho = ANCHO.mini, alt = '', style, className = '' }) {
-  const src = foto(obra, ancho), im = useImagen(src);
+  const base = foto(obra, ancho), im = useImagen(base);
+  // «vista»: miniatura directa del índice, sin pasar por la redirección de Commons. Si falla, se usa la normal
+  const src = obra.vista && ancho === ANCHO.mini && !im.clave ? obra.vista : base;
   if (!src || im.falla) return <span className={`sin-imagen ${className}`} style={style}><span>{obra.t}</span></span>;
   return <img key={im.clave} className={className} style={style} src={src} alt={alt} loading="lazy" decoding="async" draggable="false" onError={im.onError} />;
 }
