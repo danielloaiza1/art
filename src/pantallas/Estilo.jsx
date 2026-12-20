@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { indice } from '../lib/indice.js';
 import { ESTILOS, PALETAS } from '../datos/estilos.js';
 import { orbe, propia } from '../lib/propias.js';
 import { pintar, quieto, textura } from '../lib/esfera.js';
@@ -25,6 +26,7 @@ export function Planeta({ id }) {
 
 export default function Estilo({ id, ir, cambiar, volver }) {
   const i = ESTILOS.findIndex((e) => e.id === id), e = ESTILOS[i], s = ESTILOS[(i + 1) % ESTILOS.length];
+  useEffect(() => { indice(id).catch(() => {}); }, [id]); // así «Ver más obras» abre al instante
   return (
     <section className="pantalla desliza" data-scroll aria-label={e.n}>
       <div className="portada-estilo" style={{ background: `linear-gradient(200deg, ${e.c1}, ${e.c2})` }}>

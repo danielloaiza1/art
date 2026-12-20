@@ -19,7 +19,7 @@ export class ErrorDeRed extends Error {}
 async function pedir(url, otra = true) {
   if (cache.has(url)) return cache.get(url);
   const corte = new AbortController();
-  const reloj = setTimeout(() => corte.abort(), 40000);
+  const reloj = setTimeout(() => corte.abort(), otra ? 12000 : 40000);
   try {
     const r = await fetch(url, { signal: corte.signal });
     if (r.status === 429) throw new ErrorDeRed('Wikidata pide ir más despacio. Espera un minuto y vuelve a intentarlo.');
@@ -30,6 +30,7 @@ async function pedir(url, otra = true) {
     return datos;
   } catch (e) {
     if (e instanceof ErrorDeRed) throw e;
+    if (e.name === 'AbortError' && otra) return pedir(url, false); // Wikidata se cuelga a ratos; casi siempre responde a la segunda
     throw new ErrorDeRed(e.name === 'AbortError' ? 'La consulta tardó demasiado.' : 'No hay conexión con Wikidata.');
   } finally {
     clearTimeout(reloj);
@@ -112,12 +113,14 @@ export async function buscar(entrada) {
   return { artistas, obras: [...l.filter((o) => o.img), ...l.filter((o) => !o.img)] }; // primero, las que se pueden ver
 }
 
+// Consulta plana, sin grupos anidados: la más ligera para Wikidata
 async function fichasDeObras(ids) {
   if (!ids.length) return [];
   const filas = await sparql(`SELECT ${COLUMNAS} (SAMPLE(?a) AS ?ar) (SAMPLE(?aN) AS ?arL) WHERE {
     VALUES ?i { ${lista(ids)} } ?i wikibase:sitelinks ?n .
-    OPTIONAL { ?i wdt:P170 ?a . OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) IN ("en", "mul")) } BIND(COALESCE(?a1, ?a2) AS ?aN) }
-    ${CAMPOS} } GROUP BY ?i ?iLabel`);
+    OPTIONAL { ?i wdt:P170 ?a }
+    ${CAMPOS.replace(/ SERVICE[\s\S]*$/, '')}
+    SERVICE wikibase:label { bd:serviceParam wikibase:language "${IDIOMAS}" . ?i rdfs:label ?iLabel . ?a rdfs:label ?aN } } GROUP BY ?i ?iLabel`);
   const por = Object.fromEntries(filas.map((f) => [q(f.i), aObra(f)]));
   return ids.map((i) => por[i]).filter(Boolean);
 }
@@ -150,20 +153,25 @@ export async function obrasDeArtista(id, movs = []) {
   return completarImagenes(filas.map((f) => ({ ...aObra(f), artista: id })));
 }
 
-export const POR_PAGINA = 60;
-// Casi ninguna obra surrealista tiene foto libre: se aceptan las que tienen artículo en Wikipedia.
-// Se dejan fuera los artistas que también son cubistas (traerían a Picasso entero).
-// Dos pasos: elegir las 60 (ligero) y pedir los datos solo de esas. En una sola consulta, los estilos con miles de obras agotan el tiempo de Wikidata.
-export async function obrasDeEstilo(estilo, pagina = 0) {
+// ── Obras de un estilo ──────────────────────────────────────
+// La app trae un índice ya hecho (lib/indice.js). Esto lo genera y sirve para seguir más allá de él.
+// Dos pasos: elegir las obras (ligero) y pedir los datos solo de esas.
+// Casi ninguna obra surrealista tiene foto libre: ahí se aceptan las que tienen artículo en Wikipedia,
+// y se dejan fuera los artistas que también son cubistas (traerían a Picasso entero).
+export async function idsDeEstilo(estilo, desde, cuantas) {
   const modernas = estilo === 'surrealismo', tipos = estilo === 'ukiyoe' ? [...TIPOS, ...ESTAMPAS] : TIPOS;
   const elegidas = await sparql(`SELECT ?i (SAMPLE(?s) AS ?n) WHERE { VALUES ?mov { ${lista(MOVIMIENTOS[estilo])} }
     ?a wdt:P135 ?mov . ?i wdt:P170 ?a ; wikibase:sitelinks ?s . FILTER(?s > 0)
     VALUES ?tipo { ${lista(tipos)} } ?i wdt:P31 ?tipo .
     ${modernas ? `MINUS { ?a wdt:P135 wd:Q42934 }
     FILTER(EXISTS { ?i wdt:P18 ?im } || EXISTS { ?w schema:about ?i ; schema:isPartOf <https://en.wikipedia.org/> })` : '?i wdt:P18 ?im .'} }
-    GROUP BY ?i ORDER BY DESC(?n) ?i LIMIT ${POR_PAGINA} OFFSET ${pagina * POR_PAGINA}`);
-  const fichas = await fichasDeObras(elegidas.map((f) => q(f.i)));
-  return { obras: modernas ? (await completarImagenes(fichas)).filter((o) => o.img) : fichas, fin: elegidas.length < POR_PAGINA };
+    GROUP BY ?i ORDER BY DESC(?n) ?i LIMIT ${cuantas} OFFSET ${desde}`);
+  return elegidas.map((f) => q(f.i));
+}
+export const obrasPorId = async (ids) => (await completarImagenes(await fichasDeObras(ids))).filter((o) => o.img);
+export async function obrasDeEstilo(estilo, desde, cuantas = 24) {
+  const ids = await idsDeEstilo(estilo, desde, cuantas);
+  return { obras: await obrasPorId(ids), siguiente: ids.length < cuantas ? null : desde + cuantas };
 }
 
 export const estiloDe = (movs) => PREFERENCIA.find((e) => movs.some((m) => MOVIMIENTOS[e].includes(m))) || Object.keys(AFINES).find((e) => movs.some((m) => AFINES[e].includes(m))) || null;

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { desempacar, empacar } from '../src/lib/indice.js';
 import { altura, carriles, FILA } from '../src/lib/tiempo.js';
 import { estiloDe, foto, partir, tecnica } from '../src/lib/wikidata.js';
 import { ARTISTA_Q, OBRA_Q, OBRAS, PROPORCION } from '../src/datos/obras.js';
@@ -45,4 +46,12 @@ test('cronología: fechas, carriles y alturas', () => {
   assert.equal(Math.max(...c), 3);
   assert.equal(altura(1400, inicios), 0); assert.equal(altura(1500, inicios), FILA / 2); assert.equal(altura(1600, inicios), FILA);
   for (const k of ESTILOS.flatMap((e) => e.o)) assert.ok(OBRAS[k].g || (existsSync(`public/obras/${k}.jpg`) && existsSync(`public/obras/mini/${k}.jpg`)), k);
+});
+test('índice de cada estilo: completo, sin repetidas y con vuelta atrás exacta', () => {
+  for (const { id } of ESTILOS) {
+    const { obras, siguiente } = JSON.parse(readFileSync(`public/catalogo/${id}.json`, 'utf8')), l = obras.map(desempacar);
+    assert.ok(l.length > 100, id); assert.equal(new Set(l.map((o) => o.id)).size, l.length); assert.ok(siguiente === null || siguiente >= l.length);
+    for (const o of l) { assert.ok(/^Q\d+$/.test(o.id) && o.t && o.p && /^https?:/.test(o.img) && (!o.vista || o.vista.startsWith('https:')), o.id); }
+    assert.deepEqual(l.slice(0, 5).map(empacar), obras.slice(0, 5));
+  }
 });

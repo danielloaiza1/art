@@ -18,7 +18,8 @@ En el iPhone: abre la dirección en Safari, Compartir, «Añadir a pantalla de i
 | Qué | Fuente | Dónde |
 |---|---|---|
 | 32 obras con explicación, lecturas y detalles | Textos propios | `src/datos/obras.js` |
-| Buscador, artistas y «más obras de este estilo» | Wikidata (SPARQL y API) | `src/lib/wikidata.js` |
+| «Más obras de este estilo» | Índice ya hecho, unas 4000 obras | `public/catalogo/`, generado por `herramientas/catalogo.mjs` |
+| Buscador, artistas, fichas y lo que pasa del índice | Wikidata (SPARQL y API) | `src/lib/wikidata.js` |
 | Imágenes en vivo | Wikimedia Commons | igual |
 | Imágenes de obras con derechos | Wikipedia en inglés, tamaño pequeño | `completarImagenes` |
 | Más imágenes por artista, si hay servidor | WikiArt | `api/wikiart.js`, `src/lib/wikiart.js` |
