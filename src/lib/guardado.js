@@ -21,6 +21,9 @@ function poner(nuevo) {
 }
 export const useGuardado = () => useSyncExternalStore((f) => { oyentes.add(f); return () => oyentes.delete(f); }, () => estado);
 
+export const sigueA = (id) => estado.artistas.some((a) => a.id === id);
+export const tieneObra = (id) => !!estado.obras[id];
+
 export function alternarObra(o) {
   const obras = { ...estado.obras };
   if (obras[o.id]) delete obras[o.id];

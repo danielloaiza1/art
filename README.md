@@ -24,7 +24,7 @@ En el iPhone: abre la dirección en Safari, Compartir, «Añadir a pantalla de i
 | Más imágenes por artista, si hay servidor | WikiArt | `api/wikiart.js`, `src/lib/wikiart.js` |
 | Textos en vivo | Wikipedia en español; si no hay, en inglés (CC BY-SA) | `textos` |
 
-WikiArt es la única fuente con clave: `api/wikiart.js` la consulta desde el servidor de Vercel y lee `WIKIART_ACCESS` y `WIKIART_SECRET` de las variables de entorno. Sin ellas, o en una web estática, la sección «En WikiArt» no aparece. La colección y los artistas seguidos se guardan en el dispositivo (`localStorage`).
+WikiArt es la única fuente con clave: `api/wikiart.js` la consulta desde el servidor de Vercel y lee `WIKIART_ACCESS` y `WIKIART_SECRET` de las variables de entorno. Sin ellas, o en una web estática, la sección «En WikiArt» no aparece. La colección y los artistas seguidos se guardan en el dispositivo (`localStorage`). Al seguir a un artista se guarda también su catálogo completo (`src/lib/catalogo.js`, IndexedDB) y no se vuelve a consultar hasta tocar «Actualizar». Las fotos se siguen cargando de su origen.
 
 ## Cambiar cosas
 

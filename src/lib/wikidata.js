@@ -12,6 +12,7 @@ const ESTAMPAS = ['Q18219090', 'Q11060274', 'Q28913685'];
 const IDIOMAS = 'es,en,mul,fr,nl,de,it';
 
 const cache = new Map();
+export const olvidarConsultas = () => cache.clear();
 
 export class ErrorDeRed extends Error {}
 

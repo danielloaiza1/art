@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ESTILOS } from '../datos/estilos.js';
+import { guardar, leer } from '../lib/catalogo.js';
+import { sigueA, tieneObra } from '../lib/guardado.js';
 import { propia } from '../lib/propias.js';
 import { ANCHO, detalle, textos } from '../lib/wikidata.js';
 import { detalleWikiart, esWikiart } from '../lib/wikiart.js';
@@ -13,9 +15,14 @@ export default function Obra({ id, previa, ir, cambiar, volver }) {
   const mia = propia(id), [tab, setTab] = useState('exp'), [visor, setVisor] = useState(null);
   const c = useCarga(async () => {
     if (mia) return { o: mia, t: null };
-    if (esWikiart(id)) return detalleWikiart(id);
-    const o = await detalle(id);
-    return { o, t: await textos(o).catch(() => null) };
+    const g = await leer('obras', id);
+    if (g) return g;
+    let d, entera = true;
+    if (esWikiart(id)) d = await detalleWikiart(id);
+    else { const o = await detalle(id); d = { o, t: await textos(o).catch(() => { entera = false; return null; }) }; }
+    // La ficha de un artista seguido, o de una obra de la colección, se guarda la primera vez que se abre
+    if (entera && (sigueA(previa?.artista || d.o.artista) || tieneObra(id))) guardar('obras', id, d);
+    return d;
   }, [id]);
   const o = mia || { ...previa, ...c.datos?.o }, t = c.datos?.t;
   const estilo = ESTILOS.find((e) => e.id === o.estilo), largo = (o.t || '').length;
