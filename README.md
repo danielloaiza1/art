@@ -1,1 +1,37 @@
-# art
+# Órbita
+
+App personal para explorar pintura. Nueve estilos giran como un sistema solar; detrás hay un buscador en vivo sobre Wikidata.
+
+## Usarla
+
+```bash
+npm install
+npm run dev      # desarrollo
+npm test         # pruebas de los datos
+npm run build    # genera dist/, una web estática
+```
+
+En el iPhone: abre la dirección en Safari, Compartir, «Añadir a pantalla de inicio».
+
+## De dónde salen los datos
+
+| Qué | Fuente | Dónde |
+|---|---|---|
+| 29 obras con explicación, lecturas y detalles | Textos propios | `src/datos/obras.js` |
+| Buscador, artistas y «más obras de este estilo» | Wikidata (SPARQL y API) | `src/lib/wikidata.js` |
+| Imágenes en vivo | Wikimedia Commons | igual |
+| Imágenes de obras con derechos | Wikipedia en inglés, tamaño pequeño | `completarImagenes` |
+| Textos en vivo | Wikipedia en español; si no hay, en inglés (CC BY-SA) | `textos` |
+
+Ninguna fuente necesita clave. La colección y los artistas seguidos se guardan en el dispositivo (`localStorage`).
+
+## Cambiar cosas
+
+- **Artistas que sigues al empezar:** `INICIAL` en `src/lib/guardado.js`.
+- **Qué movimientos caen en cada planeta:** `MOVIMIENTOS` en `src/datos/estilos.js`.
+- **Añadir un planeta:** una entrada en `ESTILOS`, `PALETAS`, `MOVIMIENTOS` y `PREFERENCIA`, un ángulo en `ANG` (`Sistema.jsx`) y sus imágenes `tex-` y `orb-` en `public/esferas/`.
+
+## Límites conocidos
+
+- Wikidata la edita cualquiera: a veces hay fechas, medidas o títulos equivocados.
+- De artistas recientes (Dalí, Magritte) hay pocas imágenes, por derechos de autor.

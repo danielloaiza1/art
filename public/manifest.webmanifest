@@ -1,0 +1,2 @@
+{ "name": "Órbita", "short_name": "Órbita", "lang": "es", "start_url": "./", "display": "standalone", "background_color": "#FDEEEC", "theme_color": "#DDBCE6",
+  "icons": [{ "src": "iconos/icono-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png" }] }
