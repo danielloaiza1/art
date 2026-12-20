@@ -14,6 +14,8 @@ globalThis.fetch = async (u, o = {}) => { // identificarse e ir despacio, como p
   }
 };
 const { idsDeEstilo, obrasPorId } = await import('../src/lib/wikidata.js');
+// Wikidata se cuelga a ratos: se insiste
+const insistir = async (f) => { for (let n = 1; ; n++) { try { return await f(); } catch (e) { if (n > 6) throw e; console.log('  intento', n, e.message); await espera(5000 * n); } } };
 const RUTA = 'http://commons.wikimedia.org/wiki/Special:FilePath/';
 async function vistas(obras) { // dirección exacta de cada miniatura; de paso descubre las fotos que ya no existen
   const de = {}, nombre = (o) => decodeURIComponent(o.img.slice(RUTA.length)), libres = obras.filter((o) => o.img.startsWith(RUTA));
@@ -28,10 +30,10 @@ mkdirSync('public/catalogo', { recursive: true });
 const pedidos = process.argv.slice(2);
 for (const { id } of ESTILOS) {
   if (pedidos.length && !pedidos.includes(id)) continue;
-  const ids = await idsDeEstilo(id, 0, MAX), obras = [];
-  for (let n = 0; n < ids.length; n += 60) obras.push(...await obrasPorId(ids.slice(n, n + 60)));
-  const buenas = await vistas(obras);
+  const ids = await insistir(() => idsDeEstilo(id, 0, MAX)), obras = [];
+  for (let n = 0; n < ids.length; n += 40) obras.push(...await insistir(() => obrasPorId(ids.slice(n, n + 40))));
+  const buenas = await insistir(() => vistas(obras));
   if (buenas.length < 20) throw new Error(`${id}: solo ${buenas.length} obras`);
   writeFileSync(`public/catalogo/${id}.json`, JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), siguiente: ids.length < MAX ? null : MAX, obras: buenas.map(empacar) }));
-  console.log(id, 'elegidas', ids.length, 'con datos', obras.length, 'con foto', buenas.length);
+  console.log(new Date().toISOString().slice(11, 19), id, 'elegidas', ids.length, 'con datos', obras.length, 'con foto', buenas.length);
 }

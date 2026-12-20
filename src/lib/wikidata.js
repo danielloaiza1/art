@@ -112,12 +112,14 @@ export async function buscar(entrada) {
   return { artistas, obras: [...l.filter((o) => o.img), ...l.filter((o) => !o.img)] }; // primero, las que se pueden ver
 }
 
+// Consulta plana, sin grupos anidados: la más ligera para Wikidata
 async function fichasDeObras(ids) {
   if (!ids.length) return [];
   const filas = await sparql(`SELECT ${COLUMNAS} (SAMPLE(?a) AS ?ar) (SAMPLE(?aN) AS ?arL) WHERE {
     VALUES ?i { ${lista(ids)} } ?i wikibase:sitelinks ?n .
-    OPTIONAL { ?i wdt:P170 ?a . OPTIONAL { ?a rdfs:label ?a1 . FILTER(LANG(?a1) = "es") } OPTIONAL { ?a rdfs:label ?a2 . FILTER(LANG(?a2) IN ("en", "mul")) } BIND(COALESCE(?a1, ?a2) AS ?aN) }
-    ${CAMPOS} } GROUP BY ?i ?iLabel`);
+    OPTIONAL { ?i wdt:P170 ?a }
+    ${CAMPOS.replace(/ SERVICE[\s\S]*$/, '')}
+    SERVICE wikibase:label { bd:serviceParam wikibase:language "${IDIOMAS}" . ?i rdfs:label ?iLabel . ?a rdfs:label ?aN } } GROUP BY ?i ?iLabel`);
   const por = Object.fromEntries(filas.map((f) => [q(f.i), aObra(f)]));
   return ids.map((i) => por[i]).filter(Boolean);
 }
