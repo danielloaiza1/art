@@ -41,7 +41,7 @@ export const ESTILOS = [
 // Movimientos de Wikidata que caen en cada planeta
 export const MOVIMIENTOS = {
   renacimiento: ['Q4692', 'Q1474884', 'Q1472236', 'Q1404472', 'Q610877', 'Q443153', 'Q3357314'], // y Alto, Temprano, italiano, nórdico, primitivos flamencos, escuela florentina
-  barroco: ['Q37853', 'Q2352880', 'Q122960'], // y Siglo de Oro neerlandés, rococó
+  barroco: ['Q37853', 'Q2352880'], // y Siglo de Oro neerlandés
   ukiyoe: ['Q185905'],
   romanticismo: ['Q37068'],
   impresionismo: ['Q40415'],
@@ -50,6 +50,8 @@ export const MOVIMIENTOS = {
   expresionismo: ['Q80113'],
   abstraccion: ['Q128115', 'Q207445', 'Q191970', 'Q207103'], // y De Stijl, suprematismo, constructivismo
 };
+// Sirven para situar a un artista (Canaletto), pero no para llenar el planeta: traerían a Goya al Barroco
+export const AFINES = { barroco: ['Q122960'] }; // rococó
 // Si un artista pasó por varios movimientos, se elige el primero de esta lista
 export const PREFERENCIA = ['abstraccion', 'posimpresionismo', 'expresionismo', 'simbolismo', 'impresionismo', 'romanticismo', 'ukiyoe', 'barroco', 'renacimiento'];
 

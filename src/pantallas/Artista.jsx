@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ESTILOS } from '../datos/estilos.js';
 import { alternarArtista, useGuardado } from '../lib/guardado.js';
-import { ANCHO, artista, biografia, foto, obrasDeArtista } from '../lib/wikidata.js';
-import { abrirObra, Cargando, Cuadricula, Fallo, Icono, Redondo, useCarga } from '../piezas.jsx';
+import { artista, biografia, obrasDeArtista } from '../lib/wikidata.js';
+import { abrirObra, Cargando, Cuadricula, Fallo, Icono, Redondo, Retrato, useCarga } from '../piezas.jsx';
 
 const vista = new Map(); // orden y filtro elegidos, por artista
 
@@ -27,7 +27,7 @@ export default function Artista({ id, n, ir, volver }) {
     <section className="pantalla desliza lista" data-scroll aria-label={n || f?.n}>
       <Redondo icono="atras" nombre="Volver" className="blanco" onClick={volver} />
       <div className="ficha-artista">
-        <span className="retrato grande">{f?.img ? <img src={foto(f, ANCHO.mini)} alt="" /> : (f?.n || n || '?')[0]}</span>
+        <Retrato a={f || { n }} className="grande" />
         <div><h1>{f?.n || n}</h1><p>{f?.v}</p></div>
       </div>
       {c.datos?.bio && <p className="bio">{c.datos.bio}</p>}

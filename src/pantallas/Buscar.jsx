@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ANCHO, buscar, foto } from '../lib/wikidata.js';
-import { Cargando, Cuadricula, Fallo, Icono, Redondo } from '../piezas.jsx';
+import { buscar } from '../lib/wikidata.js';
+import { Cargando, Cuadricula, Fallo, Icono, Redondo, Retrato } from '../piezas.jsx';
 import { useGuardado } from '../lib/guardado.js';
 
 let ultima = { texto: '', r: null }; // al volver de una obra, la búsqueda sigue ahí
 
 export const FilaArtista = ({ a, ir }) => (
   <button type="button" className="fila-artista" onClick={() => ir('artista', { id: a.id, n: a.n })}>
-    <span className="retrato">{a.img ? <img src={foto(a, ANCHO.mini)} alt="" loading="lazy" /> : a.n[0]}</span>
+    <Retrato a={a} />
     <span className="datos"><b>{a.n}</b><small>{[a.desc, a.v].filter(Boolean).join(' · ') || 'Ver todas sus obras'}</small></span><Icono n="sig" t={20} />
   </button>
 );

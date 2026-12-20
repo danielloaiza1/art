@@ -1,6 +1,6 @@
 // Datos en vivo: Wikidata (fichas), Wikimedia Commons (imágenes) y Wikipedia (textos).
 // Ninguna necesita clave y las tres aceptan llamadas desde el navegador (origin=*).
-import { MOVIMIENTOS, PREFERENCIA } from '../datos/estilos.js';
+import { AFINES, MOVIMIENTOS, PREFERENCIA } from '../datos/estilos.js';
 
 const WD = 'https://www.wikidata.org/w/api.php';
 const SPARQL = 'https://query.wikidata.org/sparql';
@@ -106,7 +106,8 @@ export async function buscar(entrada) {
     idsPorTexto(`haswbstatement:${[...TIPOS, ...ESTAMPAS].map((t) => `P31=${t}`).join('|')}`, texto, 40),
   ]);
   const [artistas, obras] = await Promise.all([fichasDeArtistas(ia), fichasDeObras(io)]);
-  return { artistas, obras: await completarImagenes(obras) };
+  const l = await completarImagenes(obras);
+  return { artistas, obras: [...l.filter((o) => o.img), ...l.filter((o) => !o.img)] }; // primero, las que se pueden ver
 }
 
 async function fichasDeObras(ids) {
@@ -159,7 +160,7 @@ export async function obrasDeEstilo(estilo, pagina = 0) {
   return filas.map(aObra);
 }
 
-export const estiloDe = (movs) => PREFERENCIA.find((e) => movs.some((m) => MOVIMIENTOS[e].includes(m))) || null;
+export const estiloDe = (movs) => PREFERENCIA.find((e) => movs.some((m) => MOVIMIENTOS[e].includes(m))) || Object.keys(AFINES).find((e) => movs.some((m) => AFINES[e].includes(m))) || null;
 
 // ── Ficha completa de una obra ──────────────────────────────
 const SOPORTES = /lienzo|tabla|panel|cobre|papel|cart[oó]n|madera|roble|[aá]lamo|lino|pared|seda|masonita/i;

@@ -18,6 +18,9 @@ test('estilo: elige el planeta de artistas con varios movimientos', () => {
   assert.equal(estiloDe(['Q80113', 'Q166713']), 'posimpresionismo'); // Van Gogh
   assert.equal(estiloDe(['Q164800', 'Q166713', 'Q207445']), 'abstraccion'); // Mondrian
   assert.equal(estiloDe(['Q2352880']), 'barroco'); // Rembrandt
+  assert.equal(estiloDe(['Q122960']), 'barroco'); // Canaletto
+  assert.equal(estiloDe(['Q122960', 'Q37068']), 'romanticismo'); // Goya
+  assert.ok(!MOVIMIENTOS.barroco.includes('Q122960'));
   assert.equal(estiloDe(['Q39427']), null); // surrealismo: aún sin planeta
 });
 test('imágenes: Commons pide ancho; Wikipedia se usa tal cual', () => {

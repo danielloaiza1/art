@@ -25,12 +25,23 @@ export function Guardar({ obra, className }) {
   return <Redondo nombre={esta ? 'Quitar de mi colección' : 'Guardar en mi colección'} aria-pressed={esta} className={className} onClick={() => alternarObra(obra)}><Marcador lleno={esta} /></Redondo>;
 }
 
+// Con muchas miniaturas a la vez, Wikimedia rechaza alguna: se reintenta dos veces antes de rendirse
+function useImagen(src) {
+  const [intento, setIntento] = useState(0), reloj = useRef(0);
+  useEffect(() => { setIntento(0); return () => clearTimeout(reloj.current); }, [src]);
+  return { falla: intento > 2, clave: intento, onError: () => { reloj.current = setTimeout(() => setIntento((n) => n + 1), intento < 2 ? 1500 * (intento + 1) + Math.random() * 1500 : 0); } };
+}
+
+export function Retrato({ a, className = '' }) {
+  const src = foto(a, ANCHO.mini), im = useImagen(src);
+  return <span className={`retrato ${className}`}>{src && !im.falla ? <img key={im.clave} src={src} alt="" loading="lazy" onError={im.onError} /> : (a?.n || '?')[0]}</span>;
+}
+
 // Imagen con respaldo: si falla o no existe, muestra el título sobre un color
 export function Pintura({ obra, ancho = ANCHO.mini, alt = '', style, className = '' }) {
-  const [falla, setFalla] = useState(false), src = foto(obra, ancho);
-  useEffect(() => setFalla(false), [src]);
-  if (!src || falla) return <span className={`sin-imagen ${className}`} style={style}><span>{obra.t}</span></span>;
-  return <img className={className} style={style} src={src} alt={alt} loading="lazy" decoding="async" draggable="false" onError={() => setFalla(true)} />;
+  const src = foto(obra, ancho), im = useImagen(src);
+  if (!src || im.falla) return <span className={`sin-imagen ${className}`} style={style}><span>{obra.t}</span></span>;
+  return <img key={im.clave} className={className} style={style} src={src} alt={alt} loading="lazy" decoding="async" draggable="false" onError={im.onError} />;
 }
 
 export const abrirObra = (ir, o) => { const id = preferirPropia(o.id); ir('obra', id === o.id ? { id, previa: o } : { id }); };
