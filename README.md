@@ -1,6 +1,6 @@
 # Órbita
 
-App personal para explorar pintura, con dos portadas: diez estilos que giran como un sistema solar o una cronología donde cada uno deja una estela. Detrás hay un buscador en vivo sobre Wikidata.
+App personal para explorar pintura, con dos portadas: diez estilos que giran como un sistema solar o una cronología donde cada uno deja una estela. Detrás hay un buscador en vivo sobre Wikidata: obras, artistas, museos («Louvre») y ciudades («Florencia», que reúne las obras de sus museos).
 
 ## Usarla
 

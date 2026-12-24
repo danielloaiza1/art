@@ -127,3 +127,10 @@ small { font-size: 15px; color: var(--suave); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (min-width: 481px) { body { background: #F9DFE0; } }
+/* Búsqueda por lugar */
+.retrato.lugar { background: linear-gradient(150deg, #8FB7D8, #9C8BE0); }
+.nota-lugares { margin: 18px 0 6px; font-size: 14px; opacity: .6; }
+.museos { display: flex; gap: 8px; overflow-x: auto; margin: 4px -24px 18px; padding: 2px 24px 6px; scrollbar-width: none; }
+.museos::-webkit-scrollbar { display: none; }
+.museos button { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid currentColor; font-size: 14px; line-height: 1.2; white-space: nowrap; opacity: .85; }
+.museos small { opacity: .6; margin-left: 6px; }

@@ -6,6 +6,7 @@ import { preferirPropia, propia } from './lib/propias.js';
 
 const TRAZOS = {
   atras: <path d="M21 12H4M10 6l-6 6 6 6" />, sig: <path d="M3 12h17M14 6l6 6-6 6" />, cerrar: <path d="M5 5l14 14M19 5L5 19" />,
+  lugar: <><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2.5 10L12 3.5l9.5 6.5z" /></>,
   lupa: <><circle cx="10.5" cy="10.500" r="6.500" /><path d="M15.500 15.500L21 21" /></>, ampliar: <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />,
   mas: <path d="M12 5v14M5 12h14" />, listo: <path d="M5 12.500l4.500 4.500L19 7.500" />,
   reloj: <path d="M12 6.500v6l3.500 2" />, pincel: <path d="M17 7l-6 6M10.500 13c-1.800 0-2.300 1.400-2.500 2.800-.1.700-.6 1.300-1.200 1.600 2.200.8 5.200.3 5.200-2.500 0-1-.6-1.900-1.500-1.900z" />, medida: <path d="M7.500 10.500v-3h3M16.500 13.500v3h-3M7.500 7.500l9 9" />,

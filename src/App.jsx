@@ -8,9 +8,10 @@ import Artista from './pantallas/Artista.jsx';
 import Buscar from './pantallas/Buscar.jsx';
 import Coleccion from './pantallas/Coleccion.jsx';
 import MasDelEstilo from './pantallas/MasDelEstilo.jsx';
+import Lugar from './pantallas/Lugar.jsx';
 import { TODAS } from './lib/propias.js';
 
-const PANTALLAS = { sistema: Sistema, estilo: Estilo, obra: Obra, artista: Artista, buscar: Buscar, coleccion: Coleccion, mas: MasDelEstilo };
+const PANTALLAS = { sistema: Sistema, estilo: Estilo, obra: Obra, artista: Artista, buscar: Buscar, coleccion: Coleccion, mas: MasDelEstilo, lugar: Lugar };
 let serie = 0;
 
 // Pila de pantallas unida al historial: el gesto «atrás» del teléfono funciona
