@@ -21,7 +21,7 @@ export default function Lugar({ id, n, tipo, ir, volver }) {
     setCargando(true); setError(null);
     try {
       const sedes = tipo === 'ciudad' ? (v.sedes || await cargarSedes()) : [id];
-      const d = await conCopia(`lugar:${clave}:${v.siguiente}`, () => obrasDeLugar(sedes, v.siguiente));
+      const d = await conCopia(`lugar2:${clave}:${v.siguiente}`, () => obrasDeLugar(sedes, v.siguiente));
       const hay = new Set(v.obras.map((o) => o.id));
       setV((x) => (vistas[clave] = { ...x, obras: [...x.obras, ...d.obras.filter((o) => !hay.has(o.id))], siguiente: d.siguiente }));
     } catch (x) { setError(x); }
@@ -29,9 +29,9 @@ export default function Lugar({ id, n, tipo, ir, volver }) {
   };
   // Ciudad: primero los ids de sus sitios (rápido); los botones con nombre y cifra llegan aparte, sin frenar las obras
   const cargarSedes = async () => {
-    const s = await conCopia(`sedes:${id}`, () => sedesDe(id));
+    const s = await conCopia(`sedes2:${id}`, () => sedesDe(id));
     setV((x) => (vistas[clave] = { ...x, sedes: s }));
-    conCopia(`museos:${id}`, () => museosDe(s)).then((m) => setV((x) => (vistas[clave] = { ...x, museos: m }))).catch(() => {});
+    conCopia(`museos2:${id}`, () => museosDe(s)).then((m) => setV((x) => (vistas[clave] = { ...x, museos: m }))).catch(() => {});
     return s;
   };
   useEffect(() => { if (v.siguiente === 0) cargar(); }, []);

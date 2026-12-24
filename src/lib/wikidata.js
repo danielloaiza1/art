@@ -142,7 +142,6 @@ const vida = (n, m) => (n || m ? `${n || '?'}–${m || ''}` : '');
 // El museo es la colección (P195) de la obra. Una ciudad reúne los museos que están en ella, directamente
 // o a través de un barrio o distrito (Wikidata pone el Rijksmuseum en Amsterdam-Zuid y el Louvre en el 1.er distrito de París).
 const PINTURA = (i) => `${i} wdt:P31 ?t . FILTER(?t IN (${TIPOS.map((t) => `wd:${t}`).join(', ')})) ${i} wdt:P18 ?im .`;
-const ORDENAR = (desde, cuantas) => `GROUP BY ?i ORDER BY DESC(?n) ?i LIMIT ${cuantas} OFFSET ${desde}`;
 
 // Solo clasifica lo que encuentra el buscador (museo, galería o población): sin contar obras, para que responda al momento
 export async function lugares(texto) {
@@ -157,16 +156,26 @@ export async function lugares(texto) {
   return r.search.filter((x) => tipo[x.id]).slice(0, 4).map((x) => ({ id: x.id, tipo: tipo[x.id], n: museo(x.label), desc: x.description || '' }));
 }
 
-// Sitios de una ciudad que guardan pintura: museos, galerías, iglesias y palacios. Antes se contaban las obras de
-// todo lo que hay en la ciudad (en París, decenas de miles de calles y edificios) y tardaba; ahora se mira primero el tipo.
-const SEDES = ['Q33506', 'Q207694', 'Q1007870', 'Q17431399', 'Q16970', 'Q2977', 'Q163687', 'Q44613', 'Q16560'];
+// Las consultas SPARQL que recorren una ciudad entera tardan demasiado. El índice del buscador de Wikidata
+// (haswbstatement) responde al momento, así que museos y obras salen de ahí; SPARQL solo para fichas y recuentos.
+const algunos = (prop, ids) => `haswbstatement:${ids.map((i) => `${prop}=${i}`).join('|')}`;
+const OBRA = algunos('P31', TIPOS); // las que no tienen imagen se quitan después, con la ficha
+const MUSEO = algunos('P31', ['Q33506', 'Q207694', 'Q1007870', 'Q17431399']);
+const trozos = (l, n) => Array.from({ length: Math.ceil(l.length / n) }, (_, k) => l.slice(k * n, k * n + n));
+async function indiceWD(filtro, cuantas, desde = 0) {
+  const r = await api(WD, { action: 'query', list: 'search', srsearch: filtro, srnamespace: '0', srsort: 'incoming_links_desc', srlimit: String(cuantas), sroffset: String(desde), srprop: '' });
+  return { ids: (r.query?.search || []).map((x) => x.title), mas: !!r.continue };
+}
+const alternar = (listas) => { const r = []; for (let k = 0; listas.some((l) => k < l.length); k++) for (const l of listas) if (k < l.length) r.push(l[k]); return r; };
+
+// Museos de una ciudad: los que están en ella o en uno de sus distritos (P150), de los más enlazados a los menos
 export async function sedesDe(ciudadId) {
-  const filas = await sparql(`SELECT DISTINCT ?m WHERE { hint:Query hint:optimizer "None" .
-    ?m wdt:P131/wdt:P131? wd:${ciudadId} . ?m wdt:P31 ?k . FILTER(?k IN (${SEDES.map((s) => `wd:${s}`).join(', ')})) } LIMIT 500`);
-  return filas.map((f) => q(f.m));
+  const distritos = (await sparql(`SELECT ?d WHERE { wd:${ciudadId} wdt:P150 ?d }`)).map((f) => q(f.d));
+  const tandas = await Promise.all(trozos([ciudadId, ...distritos].slice(0, 80), 10).map((t) => indiceWD(`${MUSEO} ${algunos('P131', t)}`, 30)));
+  return [...new Set(alternar(tandas.map((t) => t.ids)))].slice(0, 40);
 }
 
-// De esos sitios, los que tienen al menos 3 obras con imagen, con su nombre y cuántas son (los botones de arriba)
+// De esos museos, los que tienen al menos 3 obras con imagen, con su nombre y cuántas son (los botones de arriba)
 export async function museosDe(sedes) {
   if (!sedes.length) return [];
   const filas = await sparql(`SELECT ?m ?n ?mLabel WHERE {
@@ -175,12 +184,13 @@ export async function museosDe(sedes) {
   return filas.map((f) => ({ id: q(f.m), n: museo(f.mLabel), tipo: 'museo', obras: Number(f.n) }));
 }
 
-// Obras de un museo, o de varios (los de una ciudad), de las más conocidas a las menos: primero los ids, luego las fichas
-export async function obrasDeLugar(museos, desde, cuantas = 24) {
+// Obras de un museo, o de los de una ciudad (por grupos de 10, intercalados), de las más enlazadas a las menos
+export async function obrasDeLugar(museos, pagina) {
   if (!museos.length) return { obras: [], siguiente: null };
-  const ids = (await sparql(`SELECT ?i (SAMPLE(?s) AS ?n) WHERE { VALUES ?m { ${lista(museos)} } ?i wdt:P195 ?m . ${PINTURA('?i')}
-    ?i wikibase:sitelinks ?s } ${ORDENAR(desde, cuantas)}`)).map((f) => q(f.i));
-  return { obras: await obrasPorId(ids), siguiente: ids.length < cuantas ? null : desde + cuantas };
+  const grupos = trozos(museos, 10), cuantas = grupos.length === 1 ? 24 : 12;
+  const r = await Promise.all(grupos.map((g) => indiceWD(`${OBRA} ${algunos('P195', g)}`, cuantas, pagina * cuantas)));
+  const ids = [...new Set(alternar(r.map((x) => x.ids)))];
+  return { obras: ids.length ? await obrasPorId(ids) : [], siguiente: r.some((x) => x.mas) ? pagina + 1 : null };
 }
 
 export async function artista(id) {
