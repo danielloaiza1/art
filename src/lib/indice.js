@@ -6,4 +6,4 @@ export const desempacar = ([id, t, p, artista, a, img, vista]) => ({ id, t, p, a
 
 const hechos = {};
 export const indice = (id) => (hechos[id] ||= fetch(`./catalogo/${id}.json`).then((r) => { if (!r.ok) throw new Error('sin índice'); return r.json(); })
-  .then((d) => ({ obras: d.obras.map(desempacar), siguiente: d.siguiente })).catch((e) => { delete hechos[id]; throw e; }));
+  .then((d) => ({ obras: d.obras.map(desempacar).filter((o) => !/genid/.test(o.img + o.p)), siguiente: d.siguiente })).catch((e) => { delete hechos[id]; throw e; }));

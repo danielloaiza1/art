@@ -40,7 +40,8 @@ async function pedir(url, otra = true) {
 const api = (base, params) => pedir(`${base}?${new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...params })}`);
 const sparql = async (consulta) => {
   const { results } = await pedir(`${SPARQL}?${new URLSearchParams({ format: 'json', query: consulta.replace(/\s+/g, ' ').trim() })}`);
-  return results.bindings.map((f) => ({ ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.value])), _lang: f.iLabel?.['xml:lang'] }));
+  // «Valor desconocido» (autor anónimo, por ejemplo) llega como un IRI .well-known/genid: se descarta
+  return results.bindings.map((f) => ({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => !v.value.includes('/.well-known/genid/')).map(([k, v]) => [k, v.value])), _lang: f.iLabel?.['xml:lang'] }));
 };
 const q = (uri) => uri?.split('/').pop();
 const lista = (ids) => ids.map((i) => `wd:${i}`).join(' ');
@@ -139,37 +140,38 @@ const vida = (n, m) => (n || m ? `${n || '?'}–${m || ''}` : '');
 // ── Artista y estilo ────────────────────────────────────────
 // ── Lugares: museos y ciudades ──────────────────────────────
 // El museo es la colección (P195) de la obra. Una ciudad reúne los museos que están en ella, directamente
-// o a través de un barrio o distrito (Wikidata pone el Louvre en el 1.er distrito de París).
-const PINTURA = (i) => `VALUES ?t { ${lista(TIPOS)} } ${i} wdt:P31 ?t ; wdt:P18 ?im .`;
-const DONDE = (id, tipo) => (tipo === 'ciudad' ? `?m wdt:P131/wdt:P131? wd:${id} . ?i wdt:P195 ?m .` : `?i wdt:P195 wd:${id} .`);
+// o a través de un barrio o distrito (Wikidata pone el Rijksmuseum en Amsterdam-Zuid y el Louvre en el 1.er distrito de París).
+const PINTURA = (i) => `${i} wdt:P31 ?t . FILTER(?t IN (${TIPOS.map((t) => `wd:${t}`).join(', ')})) ${i} wdt:P18 ?im .`;
+const ORDENAR = (desde, cuantas) => `GROUP BY ?i ORDER BY DESC(?n) ?i LIMIT ${cuantas} OFFSET ${desde}`;
 
+// Solo clasifica lo que encuentra el buscador (museo, galería o población): sin contar obras, para que responda al momento
 export async function lugares(texto) {
-  const r = await api(WD, { action: 'wbsearchentities', search: texto, language: 'es', uselang: 'es', type: 'item', limit: '7' });
+  const r = await api(WD, { action: 'wbsearchentities', search: texto, language: 'es', uselang: 'es', type: 'item', limit: '8' });
   const ids = (r.search || []).map((x) => x.id);
   if (!ids.length) return [];
-  const filas = await sparql(`SELECT ?l ?tipo (COUNT(DISTINCT ?i) AS ?n) WHERE { VALUES ?l { ${lista(ids)} }
-    { ?i wdt:P195 ?l . ${PINTURA('?i')} BIND("museo" AS ?tipo) }
-    UNION { ?m wdt:P131/wdt:P131? ?l . ?i wdt:P195 ?m . ${PINTURA('?i')} BIND("ciudad" AS ?tipo) } } GROUP BY ?l ?tipo`);
-  const mejor = {}; // si algo sale como museo y como ciudad, gana lo que reúna más obras
-  for (const f of filas) {
-    const id = q(f.l), n = Number(f.n);
-    if (n >= 3 && !(mejor[id]?.obras >= n)) mejor[id] = { id, tipo: f.tipo, obras: n };
-  }
-  return r.search.filter((x) => mejor[x.id]).map((x) => ({ ...mejor[x.id], n: museo(x.label), desc: x.description || '' }));
+  const filas = await sparql(`SELECT ?l ?tipo WHERE { VALUES ?l { ${lista(ids)} }
+    { VALUES ?k { wd:Q33506 wd:Q1007870 wd:Q207694 } ?l wdt:P31/wdt:P279* ?k . BIND("museo" AS ?tipo) }
+    UNION { ?l wdt:P31/wdt:P279* wd:Q486972 . BIND("ciudad" AS ?tipo) } }`);
+  const tipo = {};
+  for (const f of filas) if (!tipo[q(f.l)] || f.tipo === 'museo') tipo[q(f.l)] = f.tipo;
+  return r.search.filter((x) => tipo[x.id]).slice(0, 4).map((x) => ({ id: x.id, tipo: tipo[x.id], n: museo(x.label), desc: x.description || '' }));
 }
 
-// Obras de un museo o ciudad, de las más conocidas a las menos, en tandas: primero los ids, luego las fichas
-export async function obrasDeLugar(id, tipo, desde, cuantas = 24) {
-  const ids = (await sparql(`SELECT ?i (SAMPLE(?s) AS ?n) WHERE { ${DONDE(id, tipo)} ${PINTURA('?i')} ?i wikibase:sitelinks ?s }
-    GROUP BY ?i ORDER BY DESC(?n) ?i LIMIT ${cuantas} OFFSET ${desde}`)).map((f) => q(f.i));
-  return { obras: await obrasPorId(ids), siguiente: ids.length < cuantas ? null : desde + cuantas };
-}
-
+// Museos de una ciudad con cuántas obras con imagen tiene cada uno
 export async function museosDe(ciudadId) {
-  const filas = await sparql(`SELECT ?m ?mLabel (COUNT(DISTINCT ?i) AS ?n) WHERE { ${DONDE(ciudadId, 'ciudad')} ${PINTURA('?i')}
-    SERVICE wikibase:label { bd:serviceParam wikibase:language "${IDIOMAS}" } }
-    GROUP BY ?m ?mLabel HAVING (COUNT(DISTINCT ?i) >= 3) ORDER BY DESC(?n) LIMIT 20`);
+  const filas = await sparql(`SELECT ?m ?n ?mLabel WHERE {
+    { SELECT ?m (COUNT(DISTINCT ?i) AS ?n) WHERE { hint:Query hint:optimizer "None" .
+      ?m wdt:P131/wdt:P131? wd:${ciudadId} . ?i wdt:P195 ?m . ${PINTURA('?i')} } GROUP BY ?m }
+    FILTER(?n >= 3) SERVICE wikibase:label { bd:serviceParam wikibase:language "${IDIOMAS}" } } ORDER BY DESC(?n) LIMIT 25`);
   return filas.map((f) => ({ id: q(f.m), n: museo(f.mLabel), tipo: 'museo', obras: Number(f.n) }));
+}
+
+// Obras de un museo, o de varios (los de una ciudad), de las más conocidas a las menos: primero los ids, luego las fichas
+export async function obrasDeLugar(museos, desde, cuantas = 24) {
+  if (!museos.length) return { obras: [], siguiente: null };
+  const ids = (await sparql(`SELECT ?i (SAMPLE(?s) AS ?n) WHERE { VALUES ?m { ${lista(museos)} } ?i wdt:P195 ?m . ${PINTURA('?i')}
+    ?i wikibase:sitelinks ?s } ${ORDENAR(desde, cuantas)}`)).map((f) => q(f.i));
+  return { obras: await obrasPorId(ids), siguiente: ids.length < cuantas ? null : desde + cuantas };
 }
 
 export async function artista(id) {

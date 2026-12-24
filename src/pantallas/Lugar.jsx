@@ -20,17 +20,19 @@ export default function Lugar({ id, n, tipo, ir, volver }) {
   const cargar = async () => {
     setCargando(true); setError(null);
     try {
-      const d = await conCopia(`lugar:${clave}:${v.siguiente}`, () => obrasDeLugar(id, tipo, v.siguiente));
+      const museos = tipo === 'ciudad' ? (v.museos || await cargarMuseos()) : [{ id }];
+      const d = await conCopia(`lugar:${clave}:${v.siguiente}`, () => obrasDeLugar(museos.map((m) => m.id), v.siguiente));
       const hay = new Set(v.obras.map((o) => o.id));
       setV((x) => (vistas[clave] = { ...x, obras: [...x.obras, ...d.obras.filter((o) => !hay.has(o.id))], siguiente: d.siguiente }));
     } catch (x) { setError(x); }
     setCargando(false);
   };
-  useEffect(() => {
-    if (v.siguiente === 0) cargar();
-    if (tipo === 'ciudad' && !v.museos) conCopia(`museos:${id}`, () => museosDe(id))
-      .then((m) => setV((x) => (vistas[clave] = { ...x, museos: m }))).catch(() => {});
-  }, []);
+  const cargarMuseos = async () => {
+    const m = await conCopia(`museos:${id}`, () => museosDe(id));
+    setV((x) => (vistas[clave] = { ...x, museos: m }));
+    return m;
+  };
+  useEffect(() => { if (v.siguiente === 0) cargar(); }, []);
   return (
     <section className="pantalla desliza lista" data-scroll aria-label={n}>
       <Redondo icono="atras" nombre="Volver" className="blanco" onClick={volver} />
@@ -42,7 +44,7 @@ export default function Lugar({ id, n, tipo, ir, volver }) {
       <Cuadricula obras={v.obras} ir={ir} />
       {cargando && <Cargando texto="Buscando obras…" />}
       {error && <Fallo error={error} reintentar={cargar} />}
-      {!cargando && !error && v.siguiente === null && !v.obras.length && <p className="bajada">No encontré obras con imagen en este lugar.</p>}
+      {!cargando && !error && v.siguiente === null && !v.obras.length && <p className="bajada">{tipo === 'ciudad' ? 'No encontré museos con obras en esta ciudad.' : 'No encontré obras con imagen en este museo.'}</p>}
       {!cargando && !error && !!v.siguiente && <div className="centro"><button type="button" className="boton ancho" onClick={cargar}>Cargar más</button></div>}
     </section>
   );

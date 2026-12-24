@@ -12,11 +12,10 @@ export const FilaArtista = ({ a, ir }) => (
   </button>
 );
 
-const cifra = (n) => n.toLocaleString('es');
 export const FilaLugar = ({ l, ir }) => (
   <button type="button" className="fila-artista" onClick={() => ir('lugar', { id: l.id, n: l.n, tipo: l.tipo })}>
     <span className="retrato lugar"><Icono n="lugar" t={26} /></span>
-    <span className="datos"><b>{l.n}</b><small>{l.tipo === 'ciudad' ? `Ciudad · ${cifra(l.obras)} obras en sus museos` : `Museo · ${cifra(l.obras)} obras`}</small></span><Icono n="sig" t={20} />
+    <span className="datos"><b>{l.n}</b><small>{[l.tipo === 'ciudad' ? 'Ciudad · obras de sus museos' : 'Museo · todas sus obras', l.desc].filter(Boolean).join(' · ')}</small></span><Icono n="sig" t={20} />
   </button>
 );
 
