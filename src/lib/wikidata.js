@@ -157,11 +157,20 @@ export async function lugares(texto) {
   return r.search.filter((x) => tipo[x.id]).slice(0, 4).map((x) => ({ id: x.id, tipo: tipo[x.id], n: museo(x.label), desc: x.description || '' }));
 }
 
-// Museos de una ciudad con cuántas obras con imagen tiene cada uno
-export async function museosDe(ciudadId) {
+// Sitios de una ciudad que guardan pintura: museos, galerías, iglesias y palacios. Antes se contaban las obras de
+// todo lo que hay en la ciudad (en París, decenas de miles de calles y edificios) y tardaba; ahora se mira primero el tipo.
+const SEDES = ['Q33506', 'Q207694', 'Q1007870', 'Q17431399', 'Q16970', 'Q2977', 'Q163687', 'Q44613', 'Q16560'];
+export async function sedesDe(ciudadId) {
+  const filas = await sparql(`SELECT DISTINCT ?m WHERE { hint:Query hint:optimizer "None" .
+    ?m wdt:P131/wdt:P131? wd:${ciudadId} . ?m wdt:P31 ?k . FILTER(?k IN (${SEDES.map((s) => `wd:${s}`).join(', ')})) } LIMIT 500`);
+  return filas.map((f) => q(f.m));
+}
+
+// De esos sitios, los que tienen al menos 3 obras con imagen, con su nombre y cuántas son (los botones de arriba)
+export async function museosDe(sedes) {
+  if (!sedes.length) return [];
   const filas = await sparql(`SELECT ?m ?n ?mLabel WHERE {
-    { SELECT ?m (COUNT(DISTINCT ?i) AS ?n) WHERE { hint:Query hint:optimizer "None" .
-      ?m wdt:P131/wdt:P131? wd:${ciudadId} . ?i wdt:P195 ?m . ${PINTURA('?i')} } GROUP BY ?m }
+    { SELECT ?m (COUNT(DISTINCT ?i) AS ?n) WHERE { VALUES ?m { ${lista(sedes)} } ?i wdt:P195 ?m . ${PINTURA('?i')} } GROUP BY ?m }
     FILTER(?n >= 3) SERVICE wikibase:label { bd:serviceParam wikibase:language "${IDIOMAS}" } } ORDER BY DESC(?n) LIMIT 25`);
   return filas.map((f) => ({ id: q(f.m), n: museo(f.mLabel), tipo: 'museo', obras: Number(f.n) }));
 }

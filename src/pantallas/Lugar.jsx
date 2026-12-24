@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { guardar, leer } from '../lib/catalogo.js';
-import { museosDe, obrasDeLugar } from '../lib/wikidata.js';
+import { museosDe, obrasDeLugar, sedesDe } from '../lib/wikidata.js';
 import { Cargando, Cuadricula, Fallo, Redondo } from '../piezas.jsx';
 
 // Tandas de 24 en vivo que se quedan un mes en el dispositivo, como en «Más obras de este estilo»
@@ -20,17 +20,19 @@ export default function Lugar({ id, n, tipo, ir, volver }) {
   const cargar = async () => {
     setCargando(true); setError(null);
     try {
-      const museos = tipo === 'ciudad' ? (v.museos || await cargarMuseos()) : [{ id }];
-      const d = await conCopia(`lugar:${clave}:${v.siguiente}`, () => obrasDeLugar(museos.map((m) => m.id), v.siguiente));
+      const sedes = tipo === 'ciudad' ? (v.sedes || await cargarSedes()) : [id];
+      const d = await conCopia(`lugar:${clave}:${v.siguiente}`, () => obrasDeLugar(sedes, v.siguiente));
       const hay = new Set(v.obras.map((o) => o.id));
       setV((x) => (vistas[clave] = { ...x, obras: [...x.obras, ...d.obras.filter((o) => !hay.has(o.id))], siguiente: d.siguiente }));
     } catch (x) { setError(x); }
     setCargando(false);
   };
-  const cargarMuseos = async () => {
-    const m = await conCopia(`museos:${id}`, () => museosDe(id));
-    setV((x) => (vistas[clave] = { ...x, museos: m }));
-    return m;
+  // Ciudad: primero los ids de sus sitios (rápido); los botones con nombre y cifra llegan aparte, sin frenar las obras
+  const cargarSedes = async () => {
+    const s = await conCopia(`sedes:${id}`, () => sedesDe(id));
+    setV((x) => (vistas[clave] = { ...x, sedes: s }));
+    conCopia(`museos:${id}`, () => museosDe(s)).then((m) => setV((x) => (vistas[clave] = { ...x, museos: m }))).catch(() => {});
+    return s;
   };
   useEffect(() => { if (v.siguiente === 0) cargar(); }, []);
   return (
